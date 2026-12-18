@@ -1,0 +1,41 @@
+# Mapa: F1 — MVP com GLB
+
+Label: wayfinder:map
+
+## Destination
+
+Uma spec `docs/work/f1-mvp-glb/spec.md` completa e sem decisões em aberto, pronta para o `/to-tickets`.
+Escopo: o F1 do `docs/ROADMAP.md` (**3D model page** com GLB/glTF, ficha de leitura e de edição, FilePicker,
+modo órbita, salvar **initial view**, botão de resetar, remover o cubo protótipo), mais estados mínimos de
+carregamento e erro e o esquema de dados completo do `docs/ARCHITECTURE.md` com valores padrão.
+
+## Notes
+
+- Domínio: módulo Foundry VTT V14, agnóstico de sistema. Vocabulário em `GLOSSARY.md`
+  (**3D model page**, **initial view**, **local camera**).
+- Mapa só planeja: nenhum código é escrito aqui. A implementação vem depois, com `/to-tickets` e `/nova-feature`.
+- Skills para cada sessão: `grilling` + `domain-modeling` (conversas), `research` (pesquisas), `prototype`
+  (protótipos), `foundry-v14-api` (dúvidas de API) e `threejs-viewer` (render, câmera, controles).
+- Respeitar as regras de ouro do `CLAUDE.md` e as linhas de `docs/DECISIONS.md` (sobretudo #1, #2, #5, #12).
+- Sem testes E2E automatizados: o que só se verifica dentro do Foundry vira checagem manual do orquestrador.
+- Escrever em português; termos técnicos e nomes de código em inglês.
+
+## Decisions so far
+
+<!-- uma linha por ticket resolvido: [título](issues/NN-slug.md): resumo da resposta -->
+
+- [Como o V14 registra e mostra um tipo de página de diário](issues/01-paginas-de-diario-no-v14.md): subtipo em `documentTypes` + ficha `JournalEntryPageHandlebarsSheet`; leitura e edição são instâncias separadas; re-renders frequentes descartam o canvas; "todas as páginas" abre um contexto WebGL por página; `.bin` não sobe pelo upload.
+- [Como outros módulos V14 mostram GLB](issues/02-glb-em-outros-modulos.md): nenhum mostra GLB em página de diário; licenças só permitem estudo; riscos são roda do mouse x rolagem, contexto WebGL perdido, CORS e Draco por CDN.
+
+## Not yet specified
+
+- **Fundo e iluminação no F1**: valores fixos (tema transparente, preset `studio`) ou já com opção na interface?
+- **Descoberta do novo tipo**: textos, ícone e posição no menu "Nova página" para o GM achar a **3D model page**.
+
+## Out of scope
+
+- OBJ/MTL, turntable na interface, popout, teste de abrir/fechar 20 vezes: F2.
+- Animações do rig: F4. Embutir em página de texto: F5. Física: F6.
+- Compressão Draco e outros formatos novos (quando vierem, decoder dentro do pacote, nunca por CDN).
+- Sincronizar câmera entre jogadores ("modo apresentação"), FBX.
+- Testes E2E automatizados (DECISIONS #12).
