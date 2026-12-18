@@ -31,7 +31,9 @@ src/modes/     one file per display mode plug-in (orbit, turntable)
 src/catalogs.js registers the built-in loaders and modes
 src/foundry/   the ONLY place that touches game/foundry/Hooks/ui/CONFIG
 tests/unit/    Vitest, node environment, fake renderer for the viewer
-docs/          ARCHITECTURE.md (contracts) and specs/ (one spec per feature)
+docs/          ARCHITECTURE.md (contracts), DECISIONS.md, ROADMAP.md
+docs/work/     one folder per effort: map.md, spec.md, issues/NN-*.md (planning, in Portuguese)
+docs/agents/   how the planning skills use this repo (tracker, domain docs)
 ```
 
 ## Golden rules
@@ -55,12 +57,26 @@ docs/          ARCHITECTURE.md (contracts) and specs/ (one spec per feature)
 
 ## How work flows
 
-1. The orchestrator writes a spec in `docs/specs/` (or a GitHub issue).
-2. `planner` turns it into small tasks with acceptance criteria. Wait for the orchestrator's OK.
-3. `test-writer` writes failing tests from the criteria; `implementer` makes them pass.
-4. `reviewer` reads the diff against these rules. `release` handles version, changelog and tag.
+Planning is Markdown in `docs/work/`, driven by the orchestrator with these skills (only they invoke them):
 
-Use `/nova-feature`, `/revisar` and `/release` to start these flows.
+1. `/wayfinder` charts a big, foggy effort as a map of decision tickets and resolves them one per session.
+2. `/to-spec` turns the conversation into `docs/work/<slug>/spec.md`.
+3. `/to-tickets` slices the spec into vertical tickets with blocking edges. Wait for the orchestrator's OK.
+4. `/nova-feature <ticket or folder>`: `test-writer` writes failing tests from the acceptance criteria,
+   `implementer` makes them pass, `reviewer` reads the diff against these rules.
+5. `/release` handles version, changelog and tag. `/revisar` reviews the current branch.
+
+## Agent skills
+
+### Issue tracker
+
+Local Markdown in `docs/work/<slug>/` (map, spec, one file per ticket), written in Portuguese.
+See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root (created lazily) and `docs/DECISIONS.md` as the decision log instead of
+`docs/adr/`. See `docs/agents/domain.md`.
 
 ## When the same mistake happens twice
 

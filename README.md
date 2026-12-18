@@ -44,9 +44,13 @@ Não há testes E2E automatizados: o comportamento dentro do Foundry é testado 
 ## Como o trabalho com agentes funciona
 
 Leia `CLAUDE.md` (regras para os agentes) e `docs/ARCHITECTURE.md` (contratos de loaders e modos).
-Specs novas vão em `docs/specs/` (use `_TEMPLATE.md`). No Claude Code:
+O planejamento é feito em Markdown em `docs/work/<recurso>/`, com as skills de
+[mattpocock/skills](https://github.com/mattpocock/skills) (veja `.claude/skills/VENDORED.md`). No Claude Code:
 
-- `/nova-feature docs/specs/<arquivo>.md` planeja, testa, implementa e revisa
+- `/wayfinder <ideia>` mapeia um esforço grande como tickets de decisão e resolve um por sessão
+- `/to-spec` transforma a conversa em `docs/work/<recurso>/spec.md`
+- `/to-tickets` quebra a spec em tickets `docs/work/<recurso>/issues/NN-*.md`
+- `/nova-feature docs/work/<recurso>` escreve os testes, implementa e revisa os tickets prontos
 - `/revisar` revisa a branch atual
 - `/release minor` prepara uma versão
 

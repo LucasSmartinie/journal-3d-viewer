@@ -53,7 +53,7 @@ The architecture keeps room for all of them.
 - Agents: page sub-type `journal-3d-viewer.model` (module.json `documentTypes`), `TypeDataModel` (fields in
   docs/ARCHITECTURE.md), read view + GM edit view (ApplicationV2 sheet), glTF loader wired to FilePicker, orbit
   mode, GM "save current view as initial camera", reset button. Remove the prototype cube.
-- Orchestrator: one spec per feature in docs/specs/, approve the plan, test with two browsers logged in as
+- Orchestrator: plan with `/wayfinder`, `/to-spec`, `/to-tickets` in `docs/work/`, approve the tickets, test with two browsers logged in as
   different users.
 - **Gate G1:** manual check "orbiting does not update the document" (page unchanged after a player orbits); two users orbit the same model independently;
   closing the page frees the WebGL context.
