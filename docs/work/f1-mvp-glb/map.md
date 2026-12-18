@@ -25,6 +25,7 @@ carregamento e erro e o esquema de dados completo do `docs/ARCHITECTURE.md` com 
 <!-- uma linha por ticket resolvido: [título](issues/NN-slug.md): resumo da resposta -->
 
 - [Como o V14 registra e mostra um tipo de página de diário](issues/01-paginas-de-diario-no-v14.md): subtipo em `documentTypes` + ficha `JournalEntryPageHandlebarsSheet`; leitura e edição são instâncias separadas; re-renders frequentes descartam o canvas; "todas as páginas" abre um contexto WebGL por página; `.bin` não sobe pelo upload.
+- [Onde e como o GM define a initial view](issues/03-onde-o-gm-define-a-initial-view.md): botões na ficha de leitura (sem prévia na edição); **initial view** opcional, ausente = **automatic framing**; trocar o arquivo apaga a vista; a **local camera** dos outros nunca pula; campo `initialView` (padrão `null`) substitui `camera` e `autoFrame`.
 - [Como outros módulos V14 mostram GLB](issues/02-glb-em-outros-modulos.md): nenhum mostra GLB em página de diário; licenças só permitem estudo; riscos são roda do mouse x rolagem, contexto WebGL perdido, CORS e Draco por CDN.
 
 ## Not yet specified

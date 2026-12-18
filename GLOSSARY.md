@@ -10,8 +10,13 @@ A journal page of this module's own type that shows one 3D model, together with 
 _Avoid_: model page, 3D page, viewer page
 
 **Initial view** (pt-BR: _vista inicial_):
-The camera framing a GM saves on a **3D model page**; the only camera that is ever stored.
+The optional camera framing a GM saves on a **3D model page**; the only camera that is ever stored. Without one,
+the page uses **automatic framing**.
 _Avoid_: default camera, saved camera, GM camera
+
+**Automatic framing** (pt-BR: _enquadramento automático_):
+The view computed from the model's size that a **3D model page** uses when it has no **initial view**.
+_Avoid_: auto-frame, default view, fit view
 
 **Local camera** (pt-BR: _câmera local_):
 The camera each user moves on their own screen while looking at a **3D model page**; never stored or shared.
