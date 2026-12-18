@@ -1,0 +1,27 @@
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+/**
+ * Mouse orbit: drag to rotate, wheel to zoom, right-drag to pan.
+ * Options: { enablePan?: boolean, enableZoom?: boolean }
+ *
+ * @type {import("../core/viewer.js").DisplayMode}
+ */
+export const orbitMode = {
+  id: "orbit",
+  attach({ camera, domElement, target, options }) {
+    const controls = new OrbitControls(camera, domElement);
+    controls.target.copy(target);
+    controls.enableDamping = true;
+    controls.enablePan = options.enablePan !== false;
+    controls.enableZoom = options.enableZoom !== false;
+    controls.update();
+    return {
+      update() {
+        controls.update();
+      },
+      detach() {
+        controls.dispose();
+      },
+    };
+  },
+};
