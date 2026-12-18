@@ -14,3 +14,6 @@ usuário vê quando o contexto WebGL é perdido?
 
 Contexto de "Tamanho e interação do visualizador dentro da página": o visualizador é uma faixa 16:9 (até 70vh),
 com ícones no canto que aparecem ao passar o mouse, e a roda sempre dá zoom.
+
+Contexto de "De onde pode vir o arquivo": sem arquivo, a página mostra um aviso e não abre contexto WebGL. Os erros
+de carregamento aparecem como mensagem dentro do visualizador.
