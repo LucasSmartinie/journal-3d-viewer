@@ -78,6 +78,6 @@ Turn it into a guard: a line in this file, a skill note, an ESLint rule or a tes
 
 ## Current phase
 
-F0 (foundation). Gate G0: the prototype cube (`game.modules.get("journal-3d-viewer").api.openPrototype()`)
-renders in Foundry V14 with CSB, a deliberate lint error is blocked by the hooks, CI is green.
-Open F0 items are listed in `docs/ROADMAP.md`. Next: F1.
+F0 gate G0 closed on 2026-12-18 (cube renders in Foundry 14.371 with CSB 6.1.2, hooks block lint errors, CI green).
+Next: F1 (MVP with GLB). Leftover F0 items (Simple Worldbuilding world, CSB journal-sheet check, E2E login
+selectors) are listed in `docs/ROADMAP.md` and must be done before gate G1.
