@@ -28,6 +28,7 @@ carregamento e erro e o esquema de dados completo do `docs/ARCHITECTURE.md` com 
 - [Onde e como o GM define a initial view](issues/03-onde-o-gm-define-a-initial-view.md): botões na ficha de leitura (sem prévia na edição); **initial view** opcional, ausente = **automatic framing**; trocar o arquivo apaga a vista; a **local camera** dos outros nunca pula; campo `initialView` (padrão `null`) substitui `camera` e `autoFrame`.
 - [Tamanho e interação do visualizador dentro da página](issues/04-tamanho-e-interacao-do-visualizador.md): faixa 16:9 até 70vh; roda sempre dá zoom (a página não rola sobre o modelo); botão direito faz pan; ícones com tooltip no canto superior direito, visíveis ao passar o mouse.
 - [De onde pode vir o arquivo](issues/05-de-onde-pode-vir-o-arquivo.md): qualquer caminho ou URL (Data, S3, Forge); só `.glb`/`.gltf` validados no modelo de dados; três mensagens de erro distintas; dica na edição recomendando `.glb`; sem arquivo, aviso e nenhum WebGL.
+- [Quem pode fazer o quê](issues/06-quem-pode-fazer-o-que.md): salvar e limpar a **initial view** = quem pode editar a página (GM, Assistente, dono), sem `gmOnlyFields`; compêndio trancado só reseta; observadores fazem tudo que é local.
 - [Como outros módulos V14 mostram GLB](issues/02-glb-em-outros-modulos.md): nenhum mostra GLB em página de diário; licenças só permitem estudo; riscos são roda do mouse x rolagem, contexto WebGL perdido, CORS e Draco por CDN.
 
 ## Not yet specified
