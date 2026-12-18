@@ -68,8 +68,16 @@ Use `/nova-feature`, `/revisar` and `/release` to start these flows.
 Turn it into a guard: a line in this file, a skill note, an ESLint rule or a test. Keep this file under
 200 lines; put reference material in `.claude/skills/`.
 
+## Where the rest of the context lives
+
+- `docs/ROADMAP.md`: phases F0–F6, gates, requirements by version, compatibility matrix, risks.
+  Read it at the start of any planning work and tick its checklists as items are done.
+- `docs/DECISIONS.md`: decisions already made. Do not reopen them without the orchestrator; log new ones there.
+- `docs/ARCHITECTURE.md`: contracts for loaders, modes and page data.
+- `CLAUDE.local.md` (not committed): the orchestrator's machine, paths, Foundry worlds, GitHub account.
+
 ## Current phase
 
 F0 (foundation). Gate G0: the prototype cube (`game.modules.get("journal-3d-viewer").api.openPrototype()`)
 renders in Foundry V14 with CSB, a deliberate lint error is blocked by the hooks, CI is green.
-Next: F1 (page sub-type, data model, sheet, GLB + orbit, GM initial camera, reset button).
+Open F0 items are listed in `docs/ROADMAP.md`. Next: F1.
