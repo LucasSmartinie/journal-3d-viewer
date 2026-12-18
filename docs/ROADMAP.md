@@ -38,16 +38,15 @@ The architecture keeps room for all of them.
 
 - Done: repository, Vite + bundled three.js, viewer core, loader/mode catalogs, prototype cube, CLAUDE.md,
   agents, skills, commands, hooks, ESLint/Prettier/Vitest/dependency-cruiser, CI, first push.
-- Still to do:
+- Finished 2026-12-18:
   - [x] Link the repo folder into Foundry's `Data/modules` (see CLAUDE.local.md for paths).
-  - [ ] Test worlds: Custom System Builder 6.x (done: `mundo-teste-csb`, CSB 6.1.2, Foundry 14.371) and
-        Simple Worldbuilding (system not installed yet).
+  - [x] Test worlds on Foundry 14.371: `mundo-teste-csb` (CSB 6.1.2) and `mundo-teste-simple-world-building`.
   - [x] Check whether CSB changes the journal sheet (expected: only actor/item sheets). Confirmed: unchanged.
-  - [ ] Run the prototype macro in both worlds (CSB done 2026-12-18: cube renders and spins; Simple Worldbuilding pending).
+  - [x] Run the prototype macro in both worlds (2026-12-18: cube renders and spins in both).
   - [x] Confirm CI is green on GitHub.
 - **Gate G0:** cube renders in V14 with CSB; a deliberate lint error is blocked by the hooks; CI green.
-  **Closed 2026-12-18**: all three verified. The unchecked items above are carried into F1 and must be done
-  before gate G1. Automated E2E tests were dropped (DECISIONS #12).
+  **Closed 2026-12-18**: all three verified; every F0 item above is done. Automated E2E tests were dropped
+  (DECISIONS #12).
 
 ## F1 — MVP with GLB
 
