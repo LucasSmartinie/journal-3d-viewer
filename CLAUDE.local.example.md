@@ -9,4 +9,3 @@
   - Module link: `<Data>\modules\journal-3d-viewer` → this repo (Windows junction, created by me with mklink /J).
   - Local URL: `http://localhost:30000`
   - Test worlds: `<FILL IN: CSB world name>`, `<FILL IN: Simple Worldbuilding world name>`
-- E2E credentials live in `.env` (copy of `.env.example`). Never read or print `.env`.

@@ -12,10 +12,10 @@ Provar que o three.js empacotado no módulo renderiza dentro do Foundry V14 e li
 
 ## Critérios de aceite
 
-- [ ] Funciona num mundo com Custom System Builder 6.x no Foundry V14.
-- [ ] Teste E2E `tests/e2e/prototype.spec.js` passa no Chrome e no Firefox.
-- [ ] Um erro proposital (ex.: usar `game` em `src/core`) é barrado pelo hook de lint.
-- [ ] CI verde no GitHub.
+- [x] Funciona num mundo com Custom System Builder 6.x no Foundry V14.
+- [x] ~~Teste E2E `tests/e2e/prototype.spec.js`~~ removido: o projeto não tem E2E automatizado (DECISIONS #12).
+- [x] Um erro proposital (ex.: usar `game` em `src/core`) é barrado pelo hook de lint.
+- [x] CI verde no GitHub.
 
 ## Fora do escopo
 

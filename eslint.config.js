@@ -10,7 +10,7 @@ const FOUNDRY_ONLY =
 const foundryGlobals = ["game", "foundry", "Hooks", "ui", "CONFIG", "canvas", "fromUuid"];
 
 export default [
-  { ignores: ["dist/", "node_modules/", "playwright-report/", "test-results/", "coverage/"] },
+  { ignores: ["dist/", "node_modules/", "coverage/"] },
   js.configs.recommended,
   {
     files: ["**/*.js", "**/*.mjs", "**/*.cjs"],

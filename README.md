@@ -36,11 +36,10 @@ Num mundo com o módulo ativo, crie uma macro de script com:
 game.modules.get("journal-3d-viewer").api.openPrototype();
 ```
 
-### Testes E2E (no seu computador)
+### Testes
 
-1. Copie `.env.example` para `.env` e preencha a URL e o usuário GM do Foundry local.
-2. `npx playwright install` (uma vez).
-3. Com o Foundry aberto num mundo de teste: `npm run test:e2e`.
+`npm run check` roda lint, formatação, tipos, arquitetura, testes unitários (Vitest) e build.
+Não há testes E2E automatizados: o comportamento dentro do Foundry é testado à mão.
 
 ## Como o trabalho com agentes funciona
 

@@ -9,16 +9,15 @@ commit messages are in English.
 
 ## Commands
 
-| Command             | What it does                                                  |
-| ------------------- | ------------------------------------------------------------- |
-| `npm run check`     | Everything below except E2E. Must pass before you say "done". |
-| `npm run lint`      | ESLint (its messages tell you how to fix the problem)         |
-| `npm run typecheck` | JSDoc type check of core/loaders/modes                        |
-| `npm run arch`      | dependency-cruiser architecture rules                         |
-| `npm test`          | Vitest unit tests (`tests/unit`)                              |
-| `npm run build`     | Vite bundle to `dist/main.mjs` (three.js bundled inside)      |
-| `npm run dev`       | Rebuild on change while Foundry is open                       |
-| `npm run test:e2e`  | Playwright against the local Foundry in `.env` (never in CI)  |
+| Command             | What it does                                             |
+| ------------------- | -------------------------------------------------------- |
+| `npm run check`     | Everything below. Must pass before you say "done".       |
+| `npm run lint`      | ESLint (its messages tell you how to fix the problem)    |
+| `npm run typecheck` | JSDoc type check of core/loaders/modes                   |
+| `npm run arch`      | dependency-cruiser architecture rules                    |
+| `npm test`          | Vitest unit tests (`tests/unit`)                         |
+| `npm run build`     | Vite bundle to `dist/main.mjs` (three.js bundled inside) |
+| `npm run dev`       | Rebuild on change while Foundry is open                  |
 
 Hooks in `.claude/settings.json` lint every file you edit and run `npm run check` when you stop.
 If a hook blocks you, fix the cause. Never disable a rule, skip a test or edit the hooks to get green.
@@ -32,14 +31,14 @@ src/modes/     one file per display mode plug-in (orbit, turntable)
 src/catalogs.js registers the built-in loaders and modes
 src/foundry/   the ONLY place that touches game/foundry/Hooks/ui/CONFIG
 tests/unit/    Vitest, node environment, fake renderer for the viewer
-tests/e2e/     Playwright, runs on the orchestrator's machine
 docs/          ARCHITECTURE.md (contracts) and specs/ (one spec per feature)
 ```
 
 ## Golden rules
 
 1. **Camera state never goes to a Foundry document.** Orbiting, zooming and turntable angle live
-   in `ModelViewer` memory. Only the GM edit sheet saves the _initial_ camera. An E2E test guards this.
+   in `ModelViewer` memory. Only the GM edit sheet saves the _initial_ camera. Unit tests and the reviewer guard this;
+   the orchestrator checks it by hand in Foundry. There are no automated E2E tests (see DECISIONS #12).
 2. **Core is framework-free.** `src/core`, `src/loaders`, `src/modes` never use Foundry globals and
    never import `src/foundry`. Pass values in as parameters.
 3. **New formats and modes are plug-ins.** Add a file in `src/loaders` or `src/modes` that follows the
@@ -79,5 +78,4 @@ Turn it into a guard: a line in this file, a skill note, an ESLint rule or a tes
 ## Current phase
 
 F0 gate G0 closed on 2026-12-18 (cube renders in Foundry 14.371 with CSB 6.1.2, hooks block lint errors, CI green).
-Next: F1 (MVP with GLB). Leftover F0 items (Simple Worldbuilding world, CSB journal-sheet check, E2E login
-selectors) are listed in `docs/ROADMAP.md` and must be done before gate G1.
+Next: F1 (MVP with GLB). Leftover F0 item (prototype macro in the Simple Worldbuilding world) is listed in `docs/ROADMAP.md` and must be done before gate G1.

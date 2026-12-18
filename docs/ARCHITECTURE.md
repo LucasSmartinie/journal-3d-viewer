@@ -82,4 +82,4 @@ An enricher (`@Model3D[...]`) that embeds the same `ModelViewer` inside a normal
 | Pure logic   | Vitest             | CI + Stop hook    | framing, registries, mode maths, dispose   |
 | Architecture | dependency-cruiser | CI + Stop hook    | core free of Foundry, plug-ins independent |
 | Style/rules  | ESLint + Prettier  | every edit + CI   | Foundry globals outside src/foundry, etc.  |
-| Integration  | Playwright         | orchestrator's PC | real Foundry V14, two users, WebGL cleanup |
+| Integration  | Manual             | orchestrator's PC | real Foundry V14, two users, WebGL cleanup |

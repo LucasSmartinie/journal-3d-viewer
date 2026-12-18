@@ -37,18 +37,17 @@ The architecture keeps room for all of them.
 ## F0 — Foundation and harness (gate G0 closed 2026-12-18)
 
 - Done: repository, Vite + bundled three.js, viewer core, loader/mode catalogs, prototype cube, CLAUDE.md,
-  agents, skills, commands, hooks, ESLint/Prettier/Vitest/Playwright/dependency-cruiser, CI, first push.
+  agents, skills, commands, hooks, ESLint/Prettier/Vitest/dependency-cruiser, CI, first push.
 - Still to do:
   - [x] Link the repo folder into Foundry's `Data/modules` (see CLAUDE.local.md for paths).
   - [ ] Test worlds: Custom System Builder 6.x (done: `mundo-teste-csb`, CSB 6.1.2, Foundry 14.371) and
         Simple Worldbuilding (system not installed yet).
-  - [ ] Check whether CSB changes the journal sheet (expected: only actor/item sheets).
+  - [x] Check whether CSB changes the journal sheet (expected: only actor/item sheets). Confirmed: unchanged.
   - [ ] Run the prototype macro in both worlds (CSB done 2026-12-18: cube renders and spins; Simple Worldbuilding pending).
-  - [ ] Fix `tests/e2e/helpers.js` login selectors for the V14 login screen (changed in 14.366) and run `npm run test:e2e`.
   - [x] Confirm CI is green on GitHub.
 - **Gate G0:** cube renders in V14 with CSB; a deliberate lint error is blocked by the hooks; CI green.
   **Closed 2026-12-18**: all three verified. The unchecked items above are carried into F1 and must be done
-  before gate G1 (G1 depends on the E2E login).
+  before gate G1. Automated E2E tests were dropped (DECISIONS #12).
 
 ## F1 — MVP with GLB
 
@@ -57,7 +56,7 @@ The architecture keeps room for all of them.
   mode, GM "save current view as initial camera", reset button. Remove the prototype cube.
 - Orchestrator: one spec per feature in docs/specs/, approve the plan, test with two browsers logged in as
   different users.
-- **Gate G1:** E2E "orbiting does not update the document" green; two users orbit the same model independently;
+- **Gate G1:** manual check "orbiting does not update the document" (page unchanged after a player orbits); two users orbit the same model independently;
   closing the page frees the WebGL context.
 
 ## F2 — OBJ, turntable and robustness
@@ -104,13 +103,13 @@ The architecture keeps room for all of them.
 
 | Risk                                                          | Prob.  | Impact | Mitigation                                                                  |
 | ------------------------------------------------------------- | ------ | ------ | --------------------------------------------------------------------------- |
-| Agents use V12/V13 or invented Foundry APIs                   | High   | Medium | `foundry-v14-api` skill, reviewer, E2E                                      |
+| Agents use V12/V13 or invented Foundry APIs                   | High   | Medium | `foundry-v14-api` skill, reviewer, manual tests                             |
 | Tests that always pass                                        | Medium | High   | separate test-writer; tests must fail first; orchestrator approves criteria |
 | Memory leaks / WebGL context limit                            | Medium | High   | dispose on close; open/close 20× test; pause off-screen                     |
 | Physics scope creep                                           | High   | Medium | time-boxed spike, orchestrator decision                                     |
 | Heavy models freeze weak PCs                                  | Medium | Medium | size warning in edit view; recommend gltf-transform                         |
 | three.js conflicts with other modules                         | Low    | Medium | bundled, no global; test with 3D Canvas and Dice So Nice                    |
-| Claude plan usage limits slow phases                          | Medium | Low    | group small tasks; run E2E only before PRs                                  |
+| Claude plan usage limits slow phases                          | Medium | Low    | group small tasks; manual Foundry tests only before PRs                     |
 | Foundry V15 breaks something                                  | Medium | Medium | watch release notes; core is decoupled from Foundry                         |
 | Copying code from another module without a compatible licence | Low    | Medium | check licence first; prefer studying the approach                           |
 

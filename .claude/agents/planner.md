@@ -12,7 +12,8 @@ You plan; you never edit files.
    - touches one layer (core, a loader, a mode, or foundry) where possible;
    - is small enough for one focused session;
    - has **acceptance criteria** written as observable checks ("orbiting with two users leaves
-     `page.system.camera` unchanged"), each mapped to a unit or E2E test;
+     `page.system.camera` unchanged"), each mapped to a unit test or, if it needs
+     real Foundry, to a manual check for the orchestrator;
    - names the files it will create or change.
 4. End with which tasks can run in parallel (different worktrees) and which depend on others.
 
