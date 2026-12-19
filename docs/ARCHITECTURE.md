@@ -9,7 +9,9 @@ Journal page (server, synced)          Model files (Data folder)
   Page sheet (src/foundry, ApplicationV2)
         |  passes file URL, mode id + options, initial camera
         v
-  ModelViewer (src/core/viewer.js)  -- camera state lives HERE only
+  ModelViewer (src/core/viewer.js)  -- live camera state lives HERE
+        |  (local camera snapshots of turned-off viewers live in memory in the
+        |   active viewers pool, src/core/active-viewers.js; never in a document)
         |                     |
    loaders catalog       modes catalog          lighting catalog   (src/catalogs.js)
    gltf, obj             orbit, turntable       studio
@@ -74,6 +76,30 @@ Rules: the viewer calls `apply()` once at construction and the handle's `dispose
 The core adds no lights of its own and never branches on a preset id; the sheet resolves `system.lighting`
 through the catalog and falls back to `studio` for unknown ids. A preset must not touch the model pivot or
 anything it did not add.
+
+### Active viewers pool (`src/core/active-viewers.js`)
+
+Browsers allow only a few WebGL contexts, so one pool per client (`src/foundry/active-viewers.js`) decides which
+viewers hold one. Pure module: no Foundry, no WebGL, no timers.
+
+```js
+const handle = pool.register(pageUuid, {
+  onActivate(snapshot) {}, // create the viewer; restore `snapshot` (or null) as the local camera
+  onDeactivate() {}, // dispose the viewer and return its local camera snapshot (or null)
+  onBlock() {}, // show "too many viewers" with a "load here" button
+  isConnected() {}, // optional: false once the page is no longer shown, so its slot is freed
+});
+handle.show(); // page entered the visible area: ask for a slot
+handle.hide(); // page left the visible area (keeps its slot until someone needs it)
+handle.loadHere(); // take a slot even if every active viewer is visible
+handle.release(); // free the slot for good (sheet closed, page hidden, no file, error)
+```
+
+Rules: at most 7 active viewers per client (`ACTIVE_VIEWER_LIMIT`), across every journal. A viewer turns on only
+when visible; when one more needs a slot, the active viewer off screen the longest is turned off (its
+`onDeactivate` runs before the new `onActivate`); if every active one is visible, the request is blocked until a
+slot frees up or `loadHere()`. Camera snapshots are kept per key in memory only, vanish when Foundry reloads and
+are never written to a document (golden rule 1).
 
 ## Page data (F1; spec in docs/work/f1-mvp-glb/spec.md)
 

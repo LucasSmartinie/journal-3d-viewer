@@ -87,7 +87,10 @@ export class ModelViewer {
     this.mode = null;
     this.visible = true;
     this.disposed = false;
-    /** True once the browser dropped the WebGL context; nothing renders after that. */
+    /**
+     * True once the browser dropped the WebGL context. The render loop stops at its next frame;
+     * the camera stays readable so the host can recreate the viewer on the same view.
+     */
     this.contextLost = false;
     this.frame = 0;
 
@@ -156,7 +159,8 @@ export class ModelViewer {
     const raf = globalThis.requestAnimationFrame;
     if (!raf) return;
     const tick = (/** @type {number} */ timestamp) => {
-      if (this.disposed) return;
+      // A lost context cannot draw; stop the loop instead of rendering into it.
+      if (this.disposed || this.contextLost) return;
       this.frame = raf(tick);
       this.timer.update(timestamp);
       const delta = Math.min(this.timer.getDelta(), 0.1);

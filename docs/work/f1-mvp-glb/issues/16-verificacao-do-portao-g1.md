@@ -17,3 +17,9 @@ ticket para um agente pegar sozinho.
 - [ ] Fechar o diário e trocar de página liberam o WebGL; editar outra página não recarrega o modelo.
 - [ ] Temas claro e escuro; pt-BR e inglês; CSB e Simple Worldbuilding.
 - [ ] `docs/ROADMAP.md`: checklist do F1 e gate G1 marcados.
+
+## Comments
+
+- 2026-12-18 (review do ticket 14): numa janela de diário destacada (`detachWindow` do V14), o IntersectionObserver
+  pode nunca ver a página como visível, e o viewer pode não ligar. Conferir isso na checagem manual; janela
+  destacada (popout) é escopo do F2.

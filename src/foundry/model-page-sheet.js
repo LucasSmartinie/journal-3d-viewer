@@ -192,7 +192,15 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       onActivate: (snapshot) => this.#onActivate(snapshot),
       onDeactivate: () => this.#onDeactivate(),
       onBlock: () => this.#renderStatus(),
-      isConnected: () => !!this.element?.isConnected,
+      isConnected: () => {
+        if (this.element?.isConnected) return true;
+        // During a journal re-render the page element is detached until the journal re-appends it
+        // (JournalEntrySheet#_renderPageViews awaits each page render before appending). The page is
+        // gone only when the journal no longer shows it: closing the journal clears its parts, and
+        // deleted or hidden pages lose their part and article.
+        const article = this.document.parent?.sheet?.parts?.[this.document.id];
+        return !!article?.isConnected;
+      },
     });
     return this.#slot;
   }
@@ -476,6 +484,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     if (!this.isView || !this.document.system?.src || this.#failure) return;
     this.#ensureSlot().loadHere();
     this.#renderStatus();
+    this.#focusViewer();
   }
 
   /**
@@ -493,6 +502,17 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       this.#startViewer(/** @type {HTMLElement} */ (stage), snapshot?.src === src ? snapshot.camera : null);
     }
     this.#renderStatus();
+    this.#focusViewer();
+  }
+
+  /**
+   * The status button the user just clicked ("Carregar aqui", "Recarregar") is removed when the
+   * status changes; keep keyboard focus on the viewer instead of losing it to the document body.
+   * Only called from those button actions, never on render.
+   */
+  #focusViewer() {
+    const container = /** @type {HTMLElement | null} */ (this.element?.querySelector(VIEWER_SELECTOR));
+    container?.focus({ preventScroll: true });
   }
 
   #disposeViewer() {
