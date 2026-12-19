@@ -16,7 +16,19 @@
         "Hint": "Prefer .glb: it is a single file. A .gltf needs its .bin and texture files in the same folder, and Foundry's upload does not accept .bin files.",
         "Invalid": "Choose a .glb or .gltf file. Other formats are not supported yet."
       },
+      "Mode": {
+        "Label": "Display mode",
+        "Hint": "How readers see the model. The fields below are the options of the chosen mode."
+      },
       "InitialViewClearedBySrc": "The model file changed, so the initial view was removed. The page now uses automatic framing."
+    },
+    "Mode": {
+      "Orbit": {
+        "Label": "Orbit"
+      },
+      "Turntable": {
+        "Label": "Turntable"
+      }
     },
     "Viewer": {
       "ResetView": "Reset view",

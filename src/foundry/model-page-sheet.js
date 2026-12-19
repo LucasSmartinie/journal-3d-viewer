@@ -1,4 +1,5 @@
 import { disposeObject3D } from "../core/dispose.js";
+import { resolveModeOptions } from "../core/mode-options.js";
 import {
   classifyLoadError,
   loadErrorMessageKey,
@@ -129,11 +130,60 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
         hasInitialView: !!this.document.system.initialView,
       };
     }
+    if (!this.isView) this.#prepareModeContext(context);
+  }
+
+  /**
+   * The edit view's "Display mode" select (every registered mode) and one field per option the
+   * selected mode declares. Generic: nothing here asks which mode it is (golden rule 3).
+   * @param {Record<string, any>} context
+   */
+  #prepareModeContext(context) {
+    const modes = ModelPageSheet.catalogs?.modes;
+    if (!modes) return;
+    const source = this.document._source.system ?? {};
+    // A saved id that is no longer registered is read as orbit, so the select shows orbit too.
+    const current = modes.get(source.mode) ?? modes.get("orbit");
+    const options = resolveModeOptions(current?.options, source.modeOptions);
+    const idPrefix = `${context.rootId}-modeOptions`;
+    context.modeSelect = {
+      id: `${context.rootId}-mode`,
+      choices: modes.list().map((mode) => ({
+        value: mode.id,
+        label: mode.label ? game.i18n.localize(mode.label) : mode.id,
+        selected: mode.id === current?.id,
+      })),
+    };
+    context.modeFields = (current?.options ?? []).map((descriptor) => {
+      const value = options[descriptor.key];
+      return {
+        name: `system.modeOptions.${descriptor.key}`,
+        id: `${idPrefix}-${descriptor.key}`,
+        label: game.i18n.localize(descriptor.label),
+        hint: descriptor.hint ? game.i18n.localize(descriptor.hint) : "",
+        isNumber: descriptor.type === "number",
+        isBoolean: descriptor.type === "boolean",
+        isChoice: descriptor.type === "choice",
+        value,
+        min: descriptor.min,
+        max: descriptor.max,
+        step: descriptor.step,
+        choices: (descriptor.choices ?? []).map((choice) => ({
+          value: choice.value,
+          label: game.i18n.localize(choice.label),
+          selected: choice.value === value,
+        })),
+      };
+    });
   }
 
   /**
    * Rejects a model file the page cannot show with a short translated message (the data model would
    * reject it too, but its error lists the whole field path) and puts the field back to the saved file.
+   *
+   * Saves the mode options already resolved against the submitted mode, replacing the whole
+   * `modeOptions` object: an ObjectField update merges keys, so switching modes would otherwise keep
+   * the previous mode's options. Unknown mode ids are resolved as orbit, like the read view.
    * @param {SubmitEvent} event
    * @param {HTMLFormElement} form
    * @param {any} formData
@@ -145,7 +195,15 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       this.render();
       throw new Error(game.i18n.localize(key));
     }
-    return super._prepareSubmitData(event, form, formData, updateData);
+    const submitData = super._prepareSubmitData(event, form, formData, updateData);
+    const system = submitData.system;
+    const modes = ModelPageSheet.catalogs?.modes;
+    if (modes && system && typeof system.mode === "string") {
+      const mode = modes.get(system.mode) ?? modes.get("orbit");
+      const resolved = resolveModeOptions(mode?.options, system.modeOptions);
+      system.modeOptions = foundry.data.operators.ForcedReplacement.create(resolved);
+    }
+    return submitData;
   }
 
   /** @param {...any} args */
@@ -389,7 +447,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     this.#restoreCamera = camera;
     const modes = ModelPageSheet.catalogs?.modes;
     const mode = modes?.get(system.mode) ?? modes?.get("orbit");
-    if (mode) viewer.setMode(mode, { ...system.modeOptions });
+    if (mode) viewer.setMode(mode, resolveModeOptions(mode.options, system.modeOptions));
     if (system.src) this.#loadModel(system.src);
   }
 

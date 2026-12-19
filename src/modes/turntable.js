@@ -23,6 +23,7 @@ export function nextTurntableAngle(angle, delta, speedDeg) {
  */
 export const turntableMode = {
   id: "turntable",
+  label: "JOURNAL3D.Mode.Turntable.Label",
   attach({ camera, domElement, pivot, target, options }) {
     const speed = Number.isFinite(options.speed) ? Number(options.speed) : DEFAULT_TURNTABLE_SPEED;
     let dragging = false;

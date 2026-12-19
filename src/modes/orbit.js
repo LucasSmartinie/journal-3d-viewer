@@ -8,6 +8,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
  */
 export const orbitMode = {
   id: "orbit",
+  label: "JOURNAL3D.Mode.Orbit.Label",
   attach({ camera, domElement, target, options }) {
     const controls = new OrbitControls(camera, domElement);
     // Share the viewer's vector (not a copy) so framing and reset move the orbit centre too.

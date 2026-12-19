@@ -16,7 +16,19 @@
         "Hint": "Prefira .glb: é um arquivo só. Um .gltf precisa dos arquivos .bin e das texturas na mesma pasta, e o upload do Foundry não aceita arquivos .bin.",
         "Invalid": "Escolha um arquivo .glb ou .gltf. Outros formatos ainda não são aceitos."
       },
+      "Mode": {
+        "Label": "Modo de exibição",
+        "Hint": "Como os leitores veem o modelo. Os campos abaixo são as opções do modo escolhido."
+      },
       "InitialViewClearedBySrc": "O arquivo do modelo mudou, então a vista inicial foi removida. A página agora usa o enquadramento automático."
+    },
+    "Mode": {
+      "Orbit": {
+        "Label": "Órbita"
+      },
+      "Turntable": {
+        "Label": "Turntable"
+      }
     },
     "Viewer": {
       "ResetView": "Resetar vista",

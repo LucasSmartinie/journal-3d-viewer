@@ -20,6 +20,9 @@ import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
 /**
  * @typedef {object} DisplayMode
  * @property {string} id
+ * @property {string} [label] Translation key of the mode name (the edit sheet shows the id without it).
+ * @property {import("./mode-options.js").ModeOptionDescriptor[]} [options] Options the mode declares;
+ *   the host resolves the saved `modeOptions` against them (`resolveModeOptions`) before `setMode`.
  * @property {(ctx: ModeContext) => ModeInstance} attach
  */
 

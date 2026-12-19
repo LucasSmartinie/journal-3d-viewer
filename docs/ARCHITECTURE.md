@@ -42,8 +42,31 @@ export const myLoader = {
 /** @type {import("../core/viewer.js").DisplayMode} */
 export const myMode = {
   id: "animation",
+  label: "MYMODULE.Mode.Animation.Label", // optional translation key; the edit sheet shows the id without it
+  // Optional: options the mode declares. The edit sheet builds one field per descriptor and saves it as
+  // system.modeOptions.<key>; nothing in the sheet or the core asks which mode it is.
+  options: [
+    {
+      key: "speed",
+      type: "number",
+      default: 30,
+      min: 0,
+      max: 180,
+      step: 5,
+      label: "MYMODULE.Speed",
+      hint: "MYMODULE.SpeedHint",
+    },
+    { key: "loop", type: "boolean", default: true, label: "MYMODULE.Loop" },
+    {
+      key: "clip",
+      type: "choice",
+      default: "idle",
+      choices: [{ value: "idle", label: "MYMODULE.Idle" }],
+      label: "MYMODULE.Clip",
+    },
+  ],
   attach({ camera, domElement, pivot, target, options }) {
-    // set up controls/listeners; options come from page data (modeOptions)
+    // set up controls/listeners; options are the page's modeOptions already resolved (see below)
     return {
       update(delta) {}, // every frame, seconds since last frame
       detach() {}, // remove everything attach() created
@@ -56,6 +79,15 @@ Rules: a mode may move the camera and rotate `pivot`, never write documents. `ta
 vector and the viewer changes it in place (automatic framing, reset): use it directly (e.g.
 `controls.target = target`), never a copy taken at `attach()`. A mode must work if
 `detach()` is followed by another mode's `attach()` on the same viewer.
+
+Options: descriptor types are `number` (`min`/`max`/`step` optional), `boolean` and `choice` (`choices: [{ value,
+label }]`). `label`, `hint` and choice labels are translation keys; the core and the modes never translate. The host
+passes `resolveModeOptions(mode.options, system.modeOptions)` (`src/core/mode-options.js`) to `setMode`: missing or
+invalid values become the default, numbers are converted and clamped to `min`/`max`, unknown choices become the
+default and keys the mode does not declare are dropped. A mode without `options` gets `{}`, and should still tolerate
+missing options when called directly. The edit sheet saves the resolved options of the selected mode, replacing the
+whole `modeOptions` object, so switching modes leaves no stale keys. A saved `mode` id that is not registered falls
+back to `orbit` when the page is read.
 
 ### Lighting preset (`src/lighting/*.js`)
 

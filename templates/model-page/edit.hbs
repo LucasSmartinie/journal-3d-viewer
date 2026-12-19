@@ -10,4 +10,45 @@
     hint="JOURNAL3D.Page.Src.Hint"
   }}
 
+  {{#if modeSelect}}
+    {{! Display mode: every registered mode. The sheet submits on change and re-renders with the new mode's fields. }}
+    <div class="form-group">
+      <label for="{{modeSelect.id}}">{{localize "JOURNAL3D.Page.Mode.Label"}}</label>
+      <div class="form-fields">
+        <select id="{{modeSelect.id}}" name="system.mode">
+          {{selectOptions modeSelect.choices}}
+        </select>
+      </div>
+      <p class="hint">{{localize "JOURNAL3D.Page.Mode.Hint"}}</p>
+    </div>
+
+    {{! Options declared by the selected mode (DisplayMode.options), saved as system.modeOptions.<key>. }}
+    {{#each modeFields}}
+      <div class="form-group">
+        <label for="{{id}}">{{label}}</label>
+        <div class="form-fields">
+          {{#if isNumber}}
+            {{! An empty min/max/step attribute (option without that limit) is ignored by the browser. }}
+            <input
+              type="number"
+              id="{{id}}"
+              name="{{name}}"
+              value="{{value}}"
+              min="{{min}}"
+              max="{{max}}"
+              step="{{step}}"
+            />
+          {{else if isBoolean}}
+            <input type="checkbox" id="{{id}}" name="{{name}}" {{checked value}} />
+          {{else if isChoice}}
+            <select id="{{id}}" name="{{name}}">
+              {{selectOptions choices}}
+            </select>
+          {{/if}}
+        </div>
+        {{#if hint}}<p class="hint">{{hint}}</p>{{/if}}
+      </div>
+    {{/each}}
+  {{/if}}
+
 </section>
