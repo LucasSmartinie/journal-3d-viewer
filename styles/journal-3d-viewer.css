@@ -148,6 +148,25 @@
   display: none;
 }
 
+/* Text only screen readers get (the loading status announces "Loading…" once, not every percent). */
+.journal-3d-viewer-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Edit view: large model file warning below the file field. */
+.journal-3d-viewer-large-file {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--color-level-warning, currentColor);
+}
+
 /* Saving a view needs a loaded model; the other tools need a viewer at all. */
 .journal-3d-viewer-viewer:not([data-state="ready"]) [data-action="journal3dSaveInitialView"],
 .journal-3d-viewer-viewer[data-state="error"] .journal-3d-viewer-tools,

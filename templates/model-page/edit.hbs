@@ -10,6 +10,14 @@
     hint="JOURNAL3D.Page.Src.Hint"
   }}
 
+  {{#if largeFileWarning}}
+    {{! Above LARGE_MODEL_BYTES (size from a HEAD request): suggest compressing the file. }}
+    <p class="journal-3d-viewer-large-file">
+      <i class="fa-solid fa-triangle-exclamation" inert></i>
+      {{largeFileWarning}}
+    </p>
+  {{/if}}
+
   {{#if showMtl}}
     {{! OBJ materials. Empty = the .mtl named on the OBJ's mtllib line, in the OBJ's folder. }}
     {{formGroup

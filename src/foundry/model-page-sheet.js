@@ -2,6 +2,9 @@ import { disposeObject3D } from "../core/dispose.js";
 import { resolveModeOptions } from "../core/mode-options.js";
 import {
   classifyLoadError,
+  formatLoadProgress,
+  formatMegabytes,
+  isLargeModel,
   loadErrorMessageKey,
   pageViewState,
   usesMaterialFile,
@@ -21,6 +24,30 @@ const STATUS_CLASS = `${MODULE_ID}-status`;
 const STATUS_BODY_CLASS = `${MODULE_ID}-status-body`;
 const STATUS_ACTION_CLASS = `${MODULE_ID}-status-action`;
 const WARNING_CLASS = `${MODULE_ID}-warning`;
+const PROGRESS_CLASS = `${MODULE_ID}-progress`;
+const SR_ONLY_CLASS = `${MODULE_ID}-sr-only`;
+
+/** How long the edit view waits for the model file's size before rendering without it. */
+const SIZE_TIMEOUT_MS = 3000;
+
+/**
+ * Size of a model file from a HEAD request's Content-Length. Any failure (network, CORS, HTTP error,
+ * timeout, no header) gives null, which means "no large file warning".
+ * @param {string} src
+ * @returns {Promise<number | null>}
+ */
+async function fetchModelSize(src) {
+  try {
+    const response = await fetch(src, { method: "HEAD", signal: AbortSignal.timeout(SIZE_TIMEOUT_MS) });
+    if (!response.ok) return null;
+    const header = response.headers.get("Content-Length");
+    if (!header) return null;
+    const bytes = Number(header);
+    return Number.isFinite(bytes) ? bytes : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Translation of the loader warning codes (docs/ARCHITECTURE.md, Loader contract). Codes without an
@@ -131,6 +158,23 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
    */
   #warnings = [];
 
+  /**
+   * Latest download progress of the model being loaded (null until the loader reports any). Memory
+   * only; drives the "Carregando… 42%" text.
+   * @type {{ loaded: number, total: number } | null}
+   */
+  #progress = null;
+
+  /** A progress text update is waiting for the next animation frame (at most one per frame). */
+  #progressQueued = false;
+
+  /**
+   * Edit view: model file sizes asked with HEAD, per `src`, so re-renders of the edit sheet (one per
+   * field change) do not fetch again.
+   * @type {Map<string, Promise<number | null>>}
+   */
+  #sizes = new Map();
+
   /** Local camera to put back once the model being loaded is shown (viewer turned on again). */
   #restoreCamera = /** @type {import("../core/framing.js").CameraState | null} */ (null);
 
@@ -153,8 +197,30 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     if (!this.isView) {
       // The .mtl field only matters for OBJ; its saved value stays when it is hidden (decision 03-2).
       context.showMtl = usesMaterialFile(this.document._source.system?.src);
+      await this.#prepareSizeWarning(context);
       this.#prepareModeContext(context);
     }
+  }
+
+  /**
+   * Edit view: "Arquivo grande" warning below the file field when the chosen file is above
+   * LARGE_MODEL_BYTES. The size comes from a HEAD request (cached per `src`, short timeout); if it
+   * fails there is simply no warning.
+   * @param {Record<string, any>} context
+   */
+  async #prepareSizeWarning(context) {
+    const src = String(this.document._source.system?.src ?? "").trim();
+    if (!src) return;
+    let size = this.#sizes.get(src);
+    if (!size) {
+      size = fetchModelSize(src);
+      this.#sizes.set(src, size);
+    }
+    const bytes = await size;
+    if (!isLargeModel(bytes)) return;
+    context.largeFileWarning = game.i18n.format("JOURNAL3D.Page.Src.Large", {
+      size: formatMegabytes(/** @type {number} */ (bytes), game.i18n.lang),
+    });
   }
 
   /**
@@ -415,7 +481,16 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       if (this.isEditable) lines.push(game.i18n.localize("JOURNAL3D.Viewer.EmptyHint"));
     } else if (state === "loading") {
       icon.className = "fa-solid fa-spinner fa-spin";
-      lines.push(game.i18n.localize("JOURNAL3D.Viewer.Loading"));
+      // The live region announces only "Carregando…" (hidden visually); the visible text with the
+      // changing percent is aria-hidden, so screen readers are not flooded with every percent.
+      const announced = document.createElement("span");
+      announced.classList.add(SR_ONLY_CLASS);
+      announced.textContent = game.i18n.localize("JOURNAL3D.Viewer.Loading");
+      const progress = document.createElement("p");
+      progress.classList.add(PROGRESS_CLASS);
+      progress.setAttribute("aria-hidden", "true");
+      progress.textContent = this.#progressText();
+      body.append(announced, progress);
     } else if (state === "blocked") {
       icon.className = "fa-solid fa-layer-group";
       lines.push(game.i18n.localize("JOURNAL3D.Viewer.TooMany"));
@@ -431,7 +506,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       body.setAttribute("role", "alert");
       lines.push(game.i18n.localize(loadErrorMessageKey(this.#failure?.kind ?? "invalid")));
     }
-    body.append(icon);
+    body.prepend(icon);
     for (const text of lines) {
       const p = document.createElement("p");
       p.textContent = text;
@@ -506,13 +581,18 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     const token = ++this.#loadToken;
     this.#loadingSrc = src;
     this.#warnings = [];
+    this.#progress = null;
     const loader = ModelPageSheet.catalogs?.loaders.findForPath(src);
     if (!loader) {
       this.#onLoadFailed(src, new Error(`No loader for "${src}"`));
       return;
     }
     try {
-      const { object, warnings } = await loader.load(src, { mtl: this.document.system.mtl || undefined });
+      const { object, warnings } = await loader.load(src, {
+        mtl: this.document.system.mtl || undefined,
+        onProgress: (/** @type {number} */ loaded, /** @type {number} */ total) =>
+          this.#onProgress(token, loaded, total),
+      });
       if (token !== this.#loadToken || viewer !== this.#viewer || viewer.disposed) {
         // Stale: src changed or the viewer closed while loading. Free the unused model.
         disposeObject3D(object);
@@ -530,6 +610,36 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       if (token !== this.#loadToken) return;
       this.#onLoadFailed(src, error);
     }
+  }
+
+  /**
+   * Loader progress: keeps the latest numbers and updates the status text in place (no re-render), at
+   * most once per animation frame. Progress of a stale load (other `src`, viewer closed) is ignored.
+   * @param {number} token Load token of the load reporting it.
+   * @param {number} loaded
+   * @param {number} total
+   */
+  #onProgress(token, loaded, total) {
+    if (token !== this.#loadToken) return;
+    this.#progress = { loaded, total };
+    if (this.#progressQueued) return;
+    this.#progressQueued = true;
+    const view = this.element?.ownerDocument?.defaultView ?? globalThis;
+    view.requestAnimationFrame(() => {
+      this.#progressQueued = false;
+      if (token !== this.#loadToken) return;
+      const line = this.element?.querySelector(`${VIEWER_SELECTOR} .${PROGRESS_CLASS}`);
+      if (!line) return;
+      const text = this.#progressText();
+      if (line.textContent !== text) line.textContent = text;
+    });
+  }
+
+  /** @returns {string} "Carregando…", with the percent or megabytes once the loader reports progress. */
+  #progressText() {
+    if (!this.#progress) return game.i18n.localize("JOURNAL3D.Viewer.Loading");
+    const { key, data } = formatLoadProgress(this.#progress.loaded, this.#progress.total, game.i18n.lang);
+    return game.i18n.format(key, data);
   }
 
   /**
@@ -632,6 +742,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     this.#contextLost = false;
     this.#restoreCamera = null;
     this.#warnings = [];
+    this.#progress = null;
   }
 
   /** The journal hid this page (other page in single-page mode) without closing the sheet. */
@@ -645,6 +756,8 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   _onClose(...args) {
     this.#releaseSlot();
     this.#failure = null;
+    // Reopening the edit sheet asks the size again (the file may have been replaced under the same name).
+    this.#sizes.clear();
     super._onClose(...args);
   }
 }

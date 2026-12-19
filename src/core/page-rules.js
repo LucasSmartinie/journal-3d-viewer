@@ -167,3 +167,55 @@ const LOAD_ERROR_KEYS = {
 export function loadErrorMessageKey(kind) {
   return LOAD_ERROR_KEYS[kind] ?? LOAD_ERROR_KEYS.invalid;
 }
+
+/** A model file above this size (50 MB) gets the "large file" warning in the edit view (decision 07-2). */
+export const LARGE_MODEL_BYTES = 50 * 1024 * 1024;
+
+/**
+ * Is a model file of this size large enough to warn about? Unknown sizes (failed HEAD, no
+ * Content-Length) are never large.
+ *
+ * @param {unknown} bytes
+ * @returns {boolean}
+ */
+export function isLargeModel(bytes) {
+  return typeof bytes === "number" && Number.isFinite(bytes) && bytes > LARGE_MODEL_BYTES;
+}
+
+const BYTES_PER_MB = 1024 * 1024;
+
+/**
+ * Bytes as megabytes with one decimal, using the decimal separator of `lang` ("3,2" in pt-BR,
+ * "3.2" in en). An unknown language falls back to English.
+ *
+ * @param {number} bytes
+ * @param {string} [lang] BCP 47 language tag, e.g. `game.i18n.lang`.
+ * @returns {string}
+ */
+export function formatMegabytes(bytes, lang) {
+  const value = Number.isFinite(bytes) ? bytes / BYTES_PER_MB : 0;
+  const options = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+  try {
+    return new Intl.NumberFormat(lang || "en", options).format(value);
+  } catch {
+    return new Intl.NumberFormat("en", options).format(value);
+  }
+}
+
+/**
+ * What the "loading" status shows while a model downloads: the floored percent (0 to 100) when the
+ * total is known, otherwise the megabytes downloaded so far.
+ *
+ * @param {unknown} loaded Bytes downloaded so far.
+ * @param {unknown} total Total bytes; 0 (or anything not a positive finite number) when unknown.
+ * @param {string} [lang] BCP 47 language tag for the decimal separator.
+ * @returns {{ key: string, data: Record<string, string> }} Translation key and its format data.
+ */
+export function formatLoadProgress(loaded, total, lang) {
+  const bytes = typeof loaded === "number" && Number.isFinite(loaded) ? loaded : 0;
+  if (typeof total === "number" && Number.isFinite(total) && total > 0) {
+    const percent = Math.min(100, Math.max(0, Math.floor((bytes / total) * 100)));
+    return { key: "JOURNAL3D.Viewer.LoadingPercent", data: { percent: String(percent) } };
+  }
+  return { key: "JOURNAL3D.Viewer.LoadingBytes", data: { size: formatMegabytes(Math.max(0, bytes), lang) } };
+}

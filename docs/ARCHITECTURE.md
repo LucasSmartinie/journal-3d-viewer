@@ -30,7 +30,8 @@ export const myLoader = {
   id: "stl", // unique
   extensions: ["stl"], // lower-case, no dot
   async load(url, options) {
-    // options come from page data (e.g. { mtl }); onProgress?(loaded, total) may be passed too
+    // options come from page data (e.g. { mtl }) plus an optional
+    // onProgress(loaded, total): call it with bytes downloaded so far and the total (0 when unknown)
     return { object, animations, warnings }; // THREE.Object3D, THREE.AnimationClip[] ([] if none)
   },
 };

@@ -14,7 +14,8 @@
       "Src": {
         "Label": "Model file",
         "Hint": "Prefer .glb: it is a single file. A .gltf needs its .bin and texture files in the same folder, and Foundry's upload does not accept .bin files. An .obj can use a .mtl file for its materials.",
-        "Invalid": "Choose a .glb, .gltf or .obj file. Other formats are not supported yet."
+        "Invalid": "Choose a .glb, .gltf or .obj file. Other formats are not supported yet.",
+        "Large": "Large file ({size} MB): it may freeze weaker computers. Compress it with gltf-transform."
       },
       "Mtl": {
         "Label": "Materials file (.mtl)",
@@ -55,6 +56,8 @@
       "Empty": "No model chosen",
       "EmptyHint": "Edit the page to choose a .glb, .gltf or .obj file",
       "Loading": "Loading…",
+      "LoadingPercent": "Loading… {percent}%",
+      "LoadingBytes": "Loading… {size} MB",
       "TooMany": "Too many 3D models open",
       "LoadHere": "Load here",
       "ContextLost": "The browser unloaded the 3D model to free memory",
