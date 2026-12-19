@@ -2,6 +2,23 @@
  * Pure rules of a 3D model page. No Foundry here: src/foundry calls these and does the document work.
  */
 
+import { extensionOf } from "./registry.js";
+
+/**
+ * Defaults of every page data field ("Page data" in docs/ARCHITECTURE.md). The data model uses these
+ * as its initial values, so the schema cannot drift from the documented table. Frozen (including
+ * `modeOptions`): callers that need a mutable value must copy it.
+ */
+export const PAGE_DEFAULTS = Object.freeze({
+  src: "",
+  mtl: "",
+  mode: "orbit",
+  modeOptions: Object.freeze({}),
+  initialView: null,
+  background: "",
+  lighting: "studio",
+});
+
 /**
  * @typedef {{ src?: unknown, initialView?: unknown }} ModelPageSystem
  */
@@ -49,20 +66,20 @@ export const ACCEPTED_MODEL_EXTENSIONS = Object.freeze(["glb", "gltf"]);
  */
 export function isAcceptedModelPath(path) {
   if (typeof path !== "string" || !path) return false;
-  const bare = path.replace(/[?#].*$/s, "");
-  const match = /\.([^./\\]+)$/.exec(bare);
-  return !!match && ACCEPTED_MODEL_EXTENSIONS.includes(match[1].toLowerCase());
+  return ACCEPTED_MODEL_EXTENSIONS.includes(extensionOf(path));
 }
 
 /**
- * Validates a page's `src`. Empty is allowed (a new page has no file yet).
+ * Validates a page's `src`. Empty (or only spaces) is allowed: a new page has no file yet. A string is
+ * trimmed first, as the data model's StringField trims it before saving.
  *
  * @param {unknown} src
  * @returns {string | null} Translation key of the problem, or null when the value is valid.
  */
 export function validateModelSrc(src) {
-  if (src == null || src === "") return null;
-  return isAcceptedModelPath(src) ? null : "JOURNAL3D.Page.Src.Invalid";
+  const value = typeof src === "string" ? src.trim() : src;
+  if (value == null || value === "") return null;
+  return isAcceptedModelPath(value) ? null : "JOURNAL3D.Page.Src.Invalid";
 }
 
 /** @typedef {"empty" | "loading" | "error" | "ready"} PageViewState */

@@ -66,36 +66,42 @@
   outline: 2px solid var(--color-warm-2, currentColor);
 }
 
-/* Page state on top of the stage: no file, loading, or a load error (set by the sheet). */
+/* Page state on top of the stage: no file, loading, or a load error. The container is a persistent
+   live region from the template; the sheet fills it and sets data-state (empty when ready). */
 .journal-3d-viewer-status {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
   padding: 1rem;
   text-align: center;
   color: var(--color-text-primary);
   pointer-events: none;
 }
 
-.journal-3d-viewer-status > i {
+.journal-3d-viewer-status-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.journal-3d-viewer-status-body > i {
   font-size: 1.5rem;
   margin-bottom: 0.25rem;
   color: var(--color-text-secondary);
 }
 
-.journal-3d-viewer-status[data-state="error"] > i {
+.journal-3d-viewer-status[data-state="error"] .journal-3d-viewer-status-body > i {
   color: var(--color-level-error, currentColor);
 }
 
-.journal-3d-viewer-status > p {
+.journal-3d-viewer-status-body > p {
   margin: 0;
 }
 
-.journal-3d-viewer-status > p + p {
+.journal-3d-viewer-status-body > p + p {
   color: var(--color-text-secondary);
 }
 

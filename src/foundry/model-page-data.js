@@ -1,4 +1,9 @@
-import { clearsInitialView, initialViewClearedBySrcChange, validateModelSrc } from "../core/page-rules.js";
+import {
+  PAGE_DEFAULTS,
+  clearsInitialView,
+  initialViewClearedBySrcChange,
+  validateModelSrc,
+} from "../core/page-rules.js";
 
 const { TypeDataModel } = foundry.abstract;
 const { FilePathField, NumberField, ObjectField, SchemaField, StringField } = foundry.data.fields;
@@ -10,7 +15,8 @@ export const MODEL_PAGE_TYPE = "journal-3d-viewer.model";
  * Model file path. Keeps the core file picker of the GRAPHICS category (which also lists .fbx, .obj,
  * .stl...), but accepts only the extensions the page can show, with a translated message. Any origin
  * is fine (Data folder, S3, Forge, a pasted URL): only the extension is checked. Empty is handled by
- * `blank: true` before this runs.
+ * `blank: true` before this runs. StringField's default `trim: true` trims the value in `clean()`, so
+ * what is validated and saved has no surrounding spaces (the `<file-picker>` does not trim).
  */
 class ModelFilePathField extends FilePathField {
   /**
@@ -45,17 +51,23 @@ export class ModelPageData extends TypeDataModel {
         required: true,
         nullable: false,
         blank: true,
-        initial: "",
+        trim: true,
+        initial: PAGE_DEFAULTS.src,
       }),
       mtl: new FilePathField({
         categories: ["GRAPHICS"],
         required: true,
         nullable: false,
         blank: true,
-        initial: "",
+        initial: PAGE_DEFAULTS.mtl,
       }),
-      mode: new StringField({ required: true, nullable: false, blank: false, initial: "orbit" }),
-      modeOptions: new ObjectField({ required: true, nullable: false, initial: {} }),
+      mode: new StringField({ required: true, nullable: false, blank: false, initial: PAGE_DEFAULTS.mode }),
+      // A function initial: every page gets its own mutable copy, never the frozen shared default.
+      modeOptions: new ObjectField({
+        required: true,
+        nullable: false,
+        initial: () => ({ ...PAGE_DEFAULTS.modeOptions }),
+      }),
       // null = automatic framing. Only the explicit "save initial view" action writes it (golden rule 1).
       initialView: new SchemaField(
         {
@@ -63,10 +75,20 @@ export class ModelPageData extends TypeDataModel {
           target: vectorField(),
           fov: new NumberField({ required: true, nullable: false, positive: true, initial: 45 }),
         },
-        { required: true, nullable: true, initial: null },
+        { required: true, nullable: true, initial: PAGE_DEFAULTS.initialView },
       ),
-      background: new StringField({ required: true, nullable: false, blank: true, initial: "" }),
-      lighting: new StringField({ required: true, nullable: false, blank: false, initial: "studio" }),
+      background: new StringField({
+        required: true,
+        nullable: false,
+        blank: true,
+        initial: PAGE_DEFAULTS.background,
+      }),
+      lighting: new StringField({
+        required: true,
+        nullable: false,
+        blank: false,
+        initial: PAGE_DEFAULTS.lighting,
+      }),
     };
   }
 

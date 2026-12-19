@@ -14,6 +14,7 @@ const TEMPLATES = `modules/${MODULE_ID}/templates/model-page`;
 const STAGE_SELECTOR = `.${MODULE_ID}-page-stage`;
 const VIEWER_SELECTOR = `.${MODULE_ID}-viewer`;
 const STATUS_CLASS = `${MODULE_ID}-status`;
+const STATUS_BODY_CLASS = `${MODULE_ID}-status-body`;
 
 /**
  * Sheet of a 3D model page.
@@ -159,12 +160,19 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     /** @type {HTMLElement} */ (container).dataset.state = state;
     const save = container.querySelector('[data-action="journal3dSaveInitialView"]');
     if (save) /** @type {HTMLButtonElement} */ (save).disabled = state !== "ready";
-    container.querySelector(`.${STATUS_CLASS}`)?.remove();
-    if (state === "ready") return;
 
-    const status = document.createElement("div");
-    status.classList.add(STATUS_CLASS);
+    // The live region lives in the template; only its content and data-state change, so screen
+    // readers announce the new message (a region added together with its text is often skipped).
+    const status = /** @type {HTMLElement | null} */ (container.querySelector(`.${STATUS_CLASS}`));
+    if (!status) return;
     status.dataset.state = state;
+    if (state === "ready") {
+      status.replaceChildren();
+      return;
+    }
+
+    const body = document.createElement("div");
+    body.classList.add(STATUS_BODY_CLASS);
     const icon = document.createElement("i");
     icon.inert = true;
     /** @type {string[]} */
@@ -175,21 +183,20 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       if (this.isEditable) lines.push(game.i18n.localize("JOURNAL3D.Viewer.EmptyHint"));
     } else if (state === "loading") {
       icon.className = "fa-solid fa-spinner fa-spin";
-      status.setAttribute("role", "status");
-      status.setAttribute("aria-live", "polite");
       lines.push(game.i18n.localize("JOURNAL3D.Viewer.Loading"));
     } else {
       icon.className = "fa-solid fa-triangle-exclamation";
-      status.setAttribute("role", "alert");
+      // The error interrupts: it goes in an alert inside the polite status region.
+      body.setAttribute("role", "alert");
       lines.push(game.i18n.localize(loadErrorMessageKey(this.#failure?.kind ?? "invalid")));
     }
-    status.append(icon);
+    body.append(icon);
     for (const text of lines) {
       const p = document.createElement("p");
       p.textContent = text;
-      status.append(p);
+      body.append(p);
     }
-    container.append(status);
+    status.replaceChildren(body);
   }
 
   /** @param {HTMLElement} stage */
