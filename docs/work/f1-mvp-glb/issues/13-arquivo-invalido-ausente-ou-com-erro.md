@@ -9,7 +9,7 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
 
 **Blocked by:** 10 (Página de modelo 3D mostrando um GLB)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] Regras puras com testes unitários: extensões aceitas e recusadas (maiúsculas, query e âncora na URL, sem
       extensão), padrões do esquema, troca de `src` zera `initialView`, classificação de erro em não encontrado /
