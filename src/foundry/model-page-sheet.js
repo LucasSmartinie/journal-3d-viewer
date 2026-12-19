@@ -1,3 +1,4 @@
+import { disposeObject3D } from "../core/dispose.js";
 import { ModelViewer } from "../core/viewer.js";
 import { MODULE_ID } from "./constants.js";
 
@@ -108,7 +109,11 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     }
     try {
       const { object } = await loader.load(src, { mtl: this.document.system.mtl || undefined });
-      if (token !== this.#loadToken || viewer !== this.#viewer || viewer.disposed) return;
+      if (token !== this.#loadToken || viewer !== this.#viewer || viewer.disposed) {
+        // Stale: src changed or the viewer closed while loading. Free the unused model.
+        disposeObject3D(object);
+        return;
+      }
       viewer.setModel(object, { autoFrame: !this.document.system.initialView });
     } catch (error) {
       if (token !== this.#loadToken) return;

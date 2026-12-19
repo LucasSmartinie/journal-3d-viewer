@@ -22,3 +22,10 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
 - [ ] `npm run check` verde.
 - [ ] Checagem manual: extensão `.fbx` recusada; caminho inexistente; URL externa sem CORS; arquivo `.glb` corrompido;
       página nova sem arquivo.
+
+## Comments
+
+- From the ticket 10 review: in `src/foundry/model-page-sheet.js` (`#loadModel`), when no loader matches the new
+  `src`, the previous model stays on screen and `#loadedSrc` is already set to the new `src` (it is updated before the
+  loader lookup and before the load succeeds). Handle this here: clear the old model and show the error state, and
+  only treat a `src` as loaded once it is (or set it so a retry after an error reloads).

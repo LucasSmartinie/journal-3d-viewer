@@ -50,7 +50,9 @@ export const myMode = {
 };
 ```
 
-Rules: a mode may move the camera and rotate `pivot`, never write documents. A mode must work if
+Rules: a mode may move the camera and rotate `pivot`, never write documents. `target` is the viewer's own
+vector and the viewer changes it in place (automatic framing, reset): use it directly (e.g.
+`controls.target = target`), never a copy taken at `attach()`. A mode must work if
 `detach()` is followed by another mode's `attach()` on the same viewer.
 
 ## Page data (F1; spec in docs/work/f1-mvp-glb/spec.md)

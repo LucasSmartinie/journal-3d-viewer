@@ -10,7 +10,8 @@ export const orbitMode = {
   id: "orbit",
   attach({ camera, domElement, target, options }) {
     const controls = new OrbitControls(camera, domElement);
-    controls.target.copy(target);
+    // Share the viewer's vector (not a copy) so framing and reset move the orbit centre too.
+    controls.target = target;
     controls.enableDamping = true;
     controls.enablePan = options.enablePan !== false;
     controls.enableZoom = options.enableZoom !== false;

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { disposeObject3D } from "./dispose.js";
 import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
 
 /**
@@ -144,7 +145,7 @@ export class ModelViewer {
    * @param {{ autoFrame?: boolean }} [opts]
    */
   setModel(object, opts = {}) {
-    this.#disposeChildren(this.pivot);
+    disposeObject3D(this.pivot);
     this.pivot.clear();
     this.pivot.rotation.set(0, 0, 0);
     this.pivot.add(object);
@@ -187,22 +188,6 @@ export class ModelViewer {
     this.pivot.rotation.set(0, 0, 0);
   }
 
-  /** @param {THREE.Object3D} root */
-  #disposeChildren(root) {
-    root.traverse((node) => {
-      const mesh = /** @type {THREE.Mesh} */ (node);
-      mesh.geometry?.dispose?.();
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      for (const material of materials) {
-        if (!material) continue;
-        for (const value of Object.values(material)) {
-          if (value && typeof value === "object" && "isTexture" in value) value.dispose();
-        }
-        material.dispose?.();
-      }
-    });
-  }
-
   /** Frees the WebGL context. Browsers allow only a few at once, so always call this on close. */
   dispose() {
     if (this.disposed) return;
@@ -213,7 +198,7 @@ export class ModelViewer {
     this.timer.dispose();
     this.resizeObserver?.disconnect();
     this.intersectionObserver?.disconnect();
-    this.#disposeChildren(this.scene);
+    disposeObject3D(this.scene);
     this.renderer.dispose();
     this.renderer.forceContextLoss?.();
     this.renderer.domElement.remove();
