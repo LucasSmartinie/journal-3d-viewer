@@ -71,6 +71,9 @@ The architecture keeps room for all of them.
 - Agents: OBJ + MTL in the edit view (warn that textures must sit beside the .mtl), auto-frame for every format,
   turntable options (speed, axis, pause while dragging), several 3D pages in one journal, popout, loading and
   error states, pause off-screen.
+- Added 2026-12-19 by the orchestrator: "show model to players" opens a resizable window with only the model for the
+  chosen players (like an image page's "Show Players"; each player keeps a local camera); compatibility with Filepicker
+  Plus (GLB preview) and Media Optimizer (OBJ textures converted on upload).
 - **Gate G2:** CSB, Simple Worldbuilding and D&D 5e pass; a journal with 5 model pages opens and closes 20 times
   without WebGL context errors. Turntable must land without touching `src/core` (proves the plug-in design).
 
@@ -98,14 +101,16 @@ The architecture keeps room for all of them.
 
 ## Compatibility matrix
 
-| Target                                  | Why                                                     | Priority |
-| --------------------------------------- | ------------------------------------------------------- | -------- |
-| Custom System Builder 6.x               | Main system for this project                            | High     |
-| Simple Worldbuilding                    | Minimal baseline                                        | High     |
-| D&D 5e                                  | Largest user base; defines its own page types           | High     |
-| Pathfinder 2e                           | Large system with heavy UI customisation                | Medium   |
-| 3D Canvas, Dice So Nice                 | Also ship three.js; library and WebGL-context conflicts | Medium   |
-| Modules that replace the journal window | May swap the journal sheet                              | Low      |
+| Target                                  | Why                                                                     | Priority |
+| --------------------------------------- | ----------------------------------------------------------------------- | -------- |
+| Custom System Builder 6.x               | Main system for this project                                            | High     |
+| Simple Worldbuilding                    | Minimal baseline                                                        | High     |
+| D&D 5e                                  | Largest user base; defines its own page types                           | High     |
+| Pathfinder 2e                           | Large system with heavy UI customisation                                | Medium   |
+| 3D Canvas, Dice So Nice                 | Also ship three.js; library and WebGL-context conflicts                 | Medium   |
+| Modules that replace the journal window | May swap the journal sheet                                              | Low      |
+| Filepicker Plus (theripper93)           | Previews `.glb`/`.gltf` in the file picker via 3D Canvas                | Medium   |
+| Media Optimizer (theripper93)           | Converts uploaded images (PNG→WebP): can break OBJ `.mtl` texture names | Medium   |
 
 ## Risks
 

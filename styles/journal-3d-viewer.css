@@ -6,8 +6,8 @@
   min-height: 240px;
   overflow: hidden;
   border-radius: 4px;
-  /* --color-text-primary flips between the light and dark themes, so a faint tint of it follows the theme. */
-  background: color-mix(in srgb, var(--color-text-primary, #000) 10%, transparent);
+  /* Transparent: the model sits on the journal page itself, in any theme (DECISIONS #14). */
+  background: transparent;
 }
 
 .journal-3d-viewer-stage > canvas {

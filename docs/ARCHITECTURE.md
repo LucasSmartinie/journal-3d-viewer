@@ -112,7 +112,7 @@ are never written to a document (golden rule 1).
 | `mode`        | string, a registered mode id          | `"orbit"`                    |
 | `modeOptions` | object                                | `{}`                         |
 | `initialView` | `{ position, target, fov }` or `null` | `null` (= automatic framing) |
-| `background`  | colour or empty                       | `""` (theme)                 |
+| `background`  | colour or empty                       | `""` (transparent)           |
 | `lighting`    | preset id                             | `"studio"`                   |
 
 `src` accepts `.glb`/`.gltf` in F1 (validated in the data model). Changing `src` clears `initialView`.

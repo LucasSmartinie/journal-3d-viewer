@@ -23,3 +23,8 @@ Decidido com o orquestrador em 2026-12-18.
    (`three/addons/environments/RoomEnvironment.js`, empacotado; sem imagem nem servidor externo), mais uma luz
    principal suave. Sem ambiente, materiais metálicos de GLB PBR ficam escuros.
 4. **Interface de fundo e luz**: fora deste mapa. Registrada no F3 do `docs/ROADMAP.md`.
+
+## Comments
+
+- 2026-12-19: o orquestrador pediu fundo transparente depois do G1. O item 2 foi substituído: `background` vazio agora
+  é transparente, sem o tom do tema (DECISIONS #14).
