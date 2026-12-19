@@ -3,11 +3,11 @@
 ```
 Journal page (server, synced)          Model files (Data folder)
   type journal-3d-viewer.model           .glb .gltf .obj .mtl textures
-  system: file, mode, camera, light            |
+  system: file, mode, initialView, light       |
         |                                      |
 --------v---- each user's browser (local) -----v----------------------
   Page sheet (src/foundry, ApplicationV2)
-        |  passes file URL, mode id + options, initial camera
+        |  passes file URL, mode id + options, initial view (or null)
         v
   ModelViewer (src/core/viewer.js)  -- live camera state lives HERE
         |  (local camera snapshots of turned-off viewers live in memory in the

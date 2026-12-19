@@ -10,9 +10,6 @@
     }
   },
   "JOURNAL3D": {
-    "Prototype": {
-      "Title": "3D viewer prototype"
-    },
     "Page": {
       "Src": {
         "Label": "Model file",

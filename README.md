@@ -4,7 +4,18 @@ Módulo para **Foundry VTT V14** que adiciona páginas de journal com modelos 3D
 Cada usuário gira e dá zoom no modelo sozinho, sem afetar a visão dos outros. System-agnostic,
 testado principalmente com o Custom System Builder.
 
-> Status: Fase 0 (fundação). Ainda não há página de journal; só o protótipo do cubo.
+> Status: Fase 1 (MVP com GLB). Páginas de modelo 3D com arquivos `.glb`/`.gltf` e modo órbita.
+
+## Como usar
+
+1. Abra um diário e clique em **Nova página**. Escolha o tipo **Modelo 3D**.
+2. Na ficha de edição, escolha um arquivo `.glb` (recomendado) ou `.gltf` e salve.
+3. Na leitura da página: botão esquerdo gira, a roda dá zoom e o botão direito arrasta (pan).
+4. Os botões no canto superior direito resetam a vista. Quem pode editar a página também pode salvar a vista
+   atual como inicial ou voltar ao enquadramento automático.
+
+A câmera é local: cada usuário mexe na própria vista e nada é sincronizado com os outros. Só a vista inicial
+salva fica gravada na página.
 
 ## Desenvolvimento
 
@@ -27,14 +38,6 @@ mklink /J "%LOCALAPPDATA%\FoundryVTT\Data\modules\journal-3d-viewer" "C:\caminho
 
 Depois rode `npm run dev` (recompila a cada mudança), ative o módulo num mundo de teste e recarregue
 o navegador (F5) para ver alterações.
-
-### Testar o protótipo (portão G0)
-
-Num mundo com o módulo ativo, crie uma macro de script com:
-
-```js
-game.modules.get("journal-3d-viewer").api.openPrototype();
-```
 
 ### Testes
 

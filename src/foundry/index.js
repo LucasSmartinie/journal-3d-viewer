@@ -2,7 +2,6 @@ import { createCatalogs } from "../catalogs.js";
 import { MODULE_ID } from "./constants.js";
 import { MODEL_PAGE_TYPE, ModelPageData } from "./model-page-data.js";
 import { ModelPageSheet } from "./model-page-sheet.js";
-import { PrototypeCubeApp } from "./prototype-app.js";
 
 /**
  * Foundry integration layer. This is the ONLY folder allowed to touch Foundry globals
@@ -38,7 +37,5 @@ Hooks.once("ready", () => {
     loaders: { register: catalogs.loaders.register, list: catalogs.loaders.list },
     modes: { register: catalogs.modes.register, list: catalogs.modes.list },
     lighting: { register: catalogs.lighting.register, list: catalogs.lighting.list },
-    /** G0 prototype. Run as a macro: game.modules.get("journal-3d-viewer").api.openPrototype() */
-    openPrototype: () => new PrototypeCubeApp({ catalogs }).render({ force: true }),
   };
 });
