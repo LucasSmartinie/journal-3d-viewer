@@ -29,6 +29,28 @@ describe("i18n", () => {
     );
   });
 
+  it("has the empty, loading, load error and invalid file messages in both languages", () => {
+    const keys = [
+      "JOURNAL3D.Viewer.Empty",
+      "JOURNAL3D.Viewer.EmptyHint",
+      "JOURNAL3D.Viewer.Loading",
+      "JOURNAL3D.Viewer.Error.NotFound",
+      "JOURNAL3D.Viewer.Error.Blocked",
+      "JOURNAL3D.Viewer.Error.Invalid",
+      "JOURNAL3D.Page.Src.Invalid",
+    ];
+    const lookup = (obj, path) => path.split(".").reduce((node, key) => node?.[key], obj);
+    for (const key of keys) {
+      for (const [lang, data] of [
+        ["en", en],
+        ["pt-BR", ptBR],
+      ]) {
+        const value = lookup(data, key);
+        expect(typeof value === "string" && value.trim().length > 0, `${key} in ${lang}`).toBe(true);
+      }
+    }
+  });
+
   it("en and pt-BR have exactly the same keys", () => {
     expect(keyPaths(ptBR).sort()).toEqual(keyPaths(en).sort());
   });
