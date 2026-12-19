@@ -10,7 +10,7 @@ navegador descarregou o modelo 3D para liberar memória" com "Recarregar". Ver "
 
 **Blocked by:** 11 (Initial view: salvar, limpar e resetar), pelo retrato da **local camera**
 
-**Status:** in-progress
+**Status:** done
 
 - [x] Controle de **active viewers** num módulo puro, sem Foundry e sem WebGL, com testes unitários usando viewers
       falsos: limite de 7; desliga o há mais tempo fora da tela; recusa quando todos estão visíveis; "Carregar aqui"
@@ -21,7 +21,7 @@ navegador descarregou o modelo 3D para liberar memória" com "Recarregar". Ver "
 - [x] Contexto perdido: mensagem traduzida com "Recarregar", que recria o **viewer**.
 - [x] Nada disso grava em documento (regra de ouro 1).
 - [x] `npm run check` verde.
-- [ ] Checagem manual: diário com 8 páginas 3D em "mostrar todas as páginas"; no máximo 7 ativas; rolar e voltar
+- [x] Checagem manual: diário com 8 páginas 3D em "mostrar todas as páginas"; no máximo 7 ativas; rolar e voltar
       mantém a câmera; "Carregar aqui" funciona.
 
 ## Comments
@@ -31,3 +31,4 @@ navegador descarregou o modelo 3D para liberar memória" com "Recarregar". Ver "
   corrigido em `866a5af` (testes) e `d149c12`. Re-review: APPROVE. A câmera local fica guardada por página até recarregar
   o Foundry, também ao fechar e reabrir o diário (decisão 07). Falta a checagem manual; incluir nela: editar outra página
   com 7 viewers ativos (nenhum recarrega) e fechar o diário (vagas liberadas).
+- 2026-12-19: checagem manual feita na verificação do G1 (ticket 16). Status `done`.

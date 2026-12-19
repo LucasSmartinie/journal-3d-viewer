@@ -6,17 +6,17 @@ ticket para um agente pegar sozinho.
 
 **Blocked by:** 10, 11, 12, 13, 14, 15
 
-**Status:** ready-for-human
+**Status:** done
 
-- [ ] Dois usuários (GM no aplicativo, jogador num navegador ou janela anônima) giram o mesmo modelo de forma
+- [x] Dois usuários (GM no aplicativo, jogador num navegador ou janela anônima) giram o mesmo modelo de forma
       independente e o documento não muda.
-- [ ] Salvar e remover **initial view**; a câmera do jogador não pula; reset usa a vista nova; trocar arquivo apaga.
-- [ ] Erros: extensão inválida, arquivo inexistente, URL bloqueada, arquivo corrompido; página sem arquivo.
-- [ ] Permissões: compêndio trancado; jogador dono salva a vista; observador só faz ações locais.
-- [ ] "Mostrar todas as páginas" com 8 páginas 3D: no máximo 7 ativas, "Carregar aqui", câmera mantida ao religar.
-- [ ] Fechar o diário e trocar de página liberam o WebGL; editar outra página não recarrega o modelo.
-- [ ] Temas claro e escuro; pt-BR e inglês; CSB e Simple Worldbuilding.
-- [ ] `docs/ROADMAP.md`: checklist do F1 e gate G1 marcados.
+- [x] Salvar e remover **initial view**; a câmera do jogador não pula; reset usa a vista nova; trocar arquivo apaga.
+- [x] Erros: extensão inválida, arquivo inexistente, URL bloqueada, arquivo corrompido; página sem arquivo.
+- [x] Permissões: compêndio trancado; jogador dono salva a vista; observador só faz ações locais.
+- [x] "Mostrar todas as páginas" com 8 páginas 3D: no máximo 7 ativas, "Carregar aqui", câmera mantida ao religar.
+- [x] Fechar o diário e trocar de página liberam o WebGL; editar outra página não recarrega o modelo.
+- [x] Temas claro e escuro; pt-BR e inglês; CSB e Simple Worldbuilding.
+- [x] `docs/ROADMAP.md`: checklist do F1 e gate G1 marcados.
 
 ## Comments
 
@@ -31,3 +31,5 @@ ticket para um agente pegar sozinho.
   o que gerava o aviso do three "WEBGL_lose_context extension not supported". No 3c o aviso de "Muitos modelos" caiu na
   Fox 6, não na 8ª, porque o zoom foi simulado com CSS e a Fox 6 saiu da tela por um instante: é o comportamento
   esperado do controle de vagas, que atende pela ordem em que as páginas aparecem.
+- 2026-12-19: o orquestrador confirmou os itens manuais (dois usuários, initial view, permissões, temas, pt-BR,
+  CSB e Simple Worldbuilding); item 4 refeito em pt-BR depois da correção, sem fundo branco nem aviso. Gate G1 fechado.

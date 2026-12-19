@@ -93,5 +93,5 @@ Turn it into a guard: a line in this file, a skill note, an ESLint rule or a tes
 
 ## Current phase
 
-F0 gate G0 closed on 2026-12-18 (cube renders in Foundry 14.371 with CSB 6.1.2, hooks block lint errors, CI green).
-Next: F1 (MVP with GLB). All F0 items are done (both test worlds pass the prototype macro).
+F1 gate G1 closed on 2026-12-19 (3D model pages with GLB/glTF, initial view, active viewers limit 7; manual check passed
+in both test worlds). Next: F2 (OBJ, turntable and robustness). Plan it with `/wayfinder` before any code.

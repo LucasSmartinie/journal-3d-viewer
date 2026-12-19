@@ -8,7 +8,7 @@ passam a começar nele, e a **local camera** de quem já está olhando não pula
 
 **Blocked by:** 10 (Página de modelo 3D mostrando um GLB)
 
-**Status:** in-progress
+**Status:** done
 
 - [x] `ModelViewer`: sem **initial view** usa **automatic framing**; com **initial view**, o **automatic framing** não
       a sobrescreve ao carregar o modelo (teste unitário).
@@ -24,7 +24,7 @@ passam a começar nele, e a **local camera** de quem já está olhando não pula
 - [x] Trocar `src` zera `initialView` na mesma atualização e notifica o GM.
 - [x] Textos traduzidos em `en` e `pt-BR`; CSS com prefixo do módulo e variáveis do tema.
 - [x] `npm run check` verde.
-- [ ] Checagem manual: o GM salva uma vista enquanto o jogador gira; a câmera do jogador não pula; o reset do jogador
+- [x] Checagem manual: o GM salva uma vista enquanto o jogador gira; a câmera do jogador não pula; o reset do jogador
       vai para a vista nova; um jogador dono de uma página salva a vista dela.
 
 ## Comments
@@ -34,3 +34,4 @@ passam a começar nele, e a **local camera** de quem já está olhando não pula
   página com título oculto e diário rolado, para ver se o botão de editar do core cobre a barra de ícones.
 - Desvio de processo registrado pelo reviewer: o teste de `page-rules` entrou junto com a implementação. Nos tickets 13
   e 14, testes novos sempre antes, pelo test-writer.
+- 2026-12-19: checagem manual feita na verificação do G1 (ticket 16). Status `done`.

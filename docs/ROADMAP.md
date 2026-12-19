@@ -48,7 +48,7 @@ The architecture keeps room for all of them.
   **Closed 2026-12-18**: all three verified; every F0 item above is done. Automated E2E tests were dropped
   (DECISIONS #12).
 
-## F1 — MVP with GLB
+## F1 — MVP with GLB (gate G1 closed 2026-12-19)
 
 - Agents: page sub-type `journal-3d-viewer.model` (module.json `documentTypes`), `TypeDataModel` (fields in
   docs/ARCHITECTURE.md), read view + GM edit view (ApplicationV2 sheet), glTF loader wired to FilePicker, orbit
@@ -57,6 +57,14 @@ The architecture keeps room for all of them.
   different users.
 - **Gate G1:** manual check "orbiting does not update the document" (page unchanged after a player orbits); two users orbit the same model independently;
   closing the page frees the WebGL context.
+  **Closed 2026-12-19**: tickets 10–16 of `docs/work/f1-mvp-glb/` done and merged:
+  - [x] 3D model page sub-type with GLB/glTF, orbit mode, fixed 16:9 strip (ticket 10).
+  - [x] Optional initial view: save, clear, reset; automatic framing otherwise; local camera never saved (11).
+  - [x] `studio` lighting preset as a plug-in; transparent canvas on a theme background (12).
+  - [x] Empty, loading and error states; only `.glb`/`.gltf` accepted (13).
+  - [x] Active viewers: turn on when visible, limit of 7 per client, "Carregar aqui", lost-context recovery (14).
+  - [x] Prototype cube removed; README explains 3D model pages (15).
+  - [x] Manual G1 check by the orchestrator, repetitive items in Chrome (16). Detached journal windows are F2 scope.
 
 ## F2 — OBJ, turntable and robustness
 

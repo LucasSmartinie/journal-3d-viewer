@@ -1,6 +1,6 @@
 # Spec: F1 — MVP com GLB
 
-Status: ready-for-agent
+Status: done (gate G1 closed 2026-12-19)
 
 Origem: mapa [F1 — MVP com GLB](map.md) (9 tickets resolvidos em 2026-12-18) e as pesquisas
 [01](research/01-paginas-de-diario-no-v14.md) e [02](research/02-glb-em-outros-modulos.md). Vocabulário em

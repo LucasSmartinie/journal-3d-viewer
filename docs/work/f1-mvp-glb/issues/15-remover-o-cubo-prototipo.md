@@ -20,3 +20,4 @@ skill `threejs-viewer` é revisada para não contradizer a [spec do F1](../spec.
 - 2026-12-18: implementado no branch `feat/f1-remove-prototype` (testes `aafb35e`, implementação `3daa599`). Reviewer:
   APPROVE; nomes de campos do diagrama do ARCHITECTURE corrigidos depois. Histórico do G0 mantido em CHANGELOG, ROADMAP
   e CLAUDE.md. Sem checagem manual própria: entra na verificação do G1 (ticket 16).
+- 2026-12-19: checagem manual feita na verificação do G1 (ticket 16). Status `done`.

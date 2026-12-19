@@ -9,7 +9,7 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
 
 **Blocked by:** 10 (Página de modelo 3D mostrando um GLB)
 
-**Status:** in-progress
+**Status:** done
 
 - [x] Regras puras com testes unitários: extensões aceitas e recusadas (maiúsculas, query e âncora na URL, sem
       extensão), padrões do esquema, troca de `src` zera `initialView`, classificação de erro em não encontrado /
@@ -20,7 +20,7 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
 - [x] Estado "Carregando…" visível enquanto o arquivo baixa.
 - [x] As três mensagens de erro aparecem no lugar certo, traduzidas, e o erro original vai para o console.
 - [x] `npm run check` verde.
-- [ ] Checagem manual: extensão `.fbx` recusada; caminho inexistente; URL externa sem CORS; arquivo `.glb` corrompido;
+- [x] Checagem manual: extensão `.fbx` recusada; caminho inexistente; URL externa sem CORS; arquivo `.glb` corrompido;
       página nova sem arquivo.
 
 ## Comments
@@ -34,3 +34,4 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
 - 2026-12-18: implementado no branch `feat/f1-page-states` (testes `7499236`, implementação `9e11ac8`). O reviewer pediu
   mudanças (padrões do esquema nas regras puras, trim do `src`, regra de extensão única, região viva fixa para o
   status); corrigido em `1664bf4` (testes) e `389494a`. Re-review: APPROVE. Falta a checagem manual.
+- 2026-12-19: checagem manual feita na verificação do G1 (ticket 16). Status `done`.
