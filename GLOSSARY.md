@@ -21,3 +21,11 @@ _Avoid_: auto-frame, default view, fit view
 **Local camera** (pt-BR: _câmera local_):
 The camera each user moves on their own screen while looking at a **3D model page**; never stored or shared.
 _Avoid_: user camera, client camera, current camera
+
+**Viewer** (pt-BR: _visualizador_):
+The 3D display area inside a **3D model page** where a user looks at the model with their **local camera**.
+_Avoid_: canvas, player, preview
+
+**Active viewer** (pt-BR: _visualizador ativo_):
+A **viewer** that currently holds a WebGL context; a client keeps at most a fixed number of them at once.
+_Avoid_: open viewer, loaded viewer

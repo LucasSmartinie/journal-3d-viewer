@@ -29,12 +29,12 @@ carregamento e erro e o esquema de dados completo do `docs/ARCHITECTURE.md` com 
 - [Tamanho e interação do visualizador dentro da página](issues/04-tamanho-e-interacao-do-visualizador.md): faixa 16:9 até 70vh; roda sempre dá zoom (a página não rola sobre o modelo); botão direito faz pan; ícones com tooltip no canto superior direito, visíveis ao passar o mouse.
 - [De onde pode vir o arquivo](issues/05-de-onde-pode-vir-o-arquivo.md): qualquer caminho ou URL (Data, S3, Forge); só `.glb`/`.gltf` validados no modelo de dados; três mensagens de erro distintas; dica na edição recomendando `.glb`; sem arquivo, aviso e nenhum WebGL.
 - [Quem pode fazer o quê](issues/06-quem-pode-fazer-o-que.md): salvar e limpar a **initial view** = quem pode editar a página (GM, Assistente, dono), sem `gmOnlyFields`; compêndio trancado só reseta; observadores fazem tudo que é local.
+- [Quando o visualizador liga e quantos ficam ativos](issues/07-quando-o-visualizador-liga.md): liga sozinho ao entrar na área visível; máximo de 7 **active viewers**, desligando o mais antigo fora da tela; **local camera** lembrada em memória ao religar; mensagem + "Recarregar" se o contexto WebGL cair.
 - [Como outros módulos V14 mostram GLB](issues/02-glb-em-outros-modulos.md): nenhum mostra GLB em página de diário; licenças só permitem estudo; riscos são roda do mouse x rolagem, contexto WebGL perdido, CORS e Draco por CDN.
 
 ## Not yet specified
 
-- **Fundo e iluminação no F1**: valores fixos (tema transparente, preset `studio`) ou já com opção na interface?
-- **Descoberta do novo tipo**: textos, ícone e posição no menu "Nova página" para o GM achar a **3D model page**.
+_(vazio: a névoa restante virou os tickets "Fundo e iluminação no F1" e "Como o GM acha o novo tipo de página")_
 
 ## Out of scope
 
