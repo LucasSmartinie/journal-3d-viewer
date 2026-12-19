@@ -7,7 +7,7 @@ skill `threejs-viewer` é revisada para não contradizer a [spec do F1](../spec.
 
 **Blocked by:** 10 (Página de modelo 3D mostrando um GLB)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] Nenhuma referência ao cubo protótipo no código, nas traduções ou no README; `api.openPrototype` não existe mais.
 - [ ] `api.loaders.register/list` e `api.modes.register/list` continuam funcionando.
