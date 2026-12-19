@@ -11,6 +11,11 @@ export default defineConfig(({ mode }) => ({
     sourcemap: mode === "development",
     minify: mode !== "development",
     target: "es2022",
+    rolldownOptions: {
+      // Foundry builds the sheet registration id from the class name
+      // (`journal-3d-viewer.ModelPageSheet`); minified names would break saved sheet preferences.
+      output: { keepNames: true },
+    },
     lib: {
       entry: "src/main.js",
       formats: ["es"],

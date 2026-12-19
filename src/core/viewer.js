@@ -95,6 +95,26 @@ export class ModelViewer {
     this.resize();
   }
 
+  /**
+   * Moves the existing canvas into a new container, keeping the renderer, model and local camera.
+   * Hosts that rebuild their DOM on every render (Foundry sheets) call this instead of creating a
+   * new viewer, so the model is not reloaded and the user's camera does not move.
+   * @param {HTMLElement} container
+   */
+  mount(container) {
+    if (this.disposed || !container) return;
+    const previous = this.container;
+    this.container = container;
+    if (previous !== container) {
+      this.resizeObserver?.unobserve(previous);
+      this.resizeObserver?.observe(container);
+      this.intersectionObserver?.unobserve(previous);
+      this.intersectionObserver?.observe(container);
+    }
+    container.append(this.renderer.domElement);
+    this.resize();
+  }
+
   resize() {
     const width = Math.max(this.container.clientWidth || 1, 1);
     const height = Math.max(this.container.clientHeight || 1, 1);

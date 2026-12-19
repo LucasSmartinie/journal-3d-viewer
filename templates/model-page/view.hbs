@@ -1,0 +1,18 @@
+<div>
+  {{#if title.show}}
+    {{! Same header as the core image page; heading levels are 1-3 (JournalEntryPageSheet#_prepareHeadingLevels). }}
+    <header class="journal-page-header">
+      {{#if (eq title.level 1)}}
+        <h1>{{name}}</h1>
+      {{else if (eq title.level 2)}}
+        <h2>{{name}}</h2>
+      {{else}}
+        <h3>{{name}}</h3>
+      {{/if}}
+    </header>
+  {{/if}}
+
+  <div class="journal-page-content journal-3d-viewer-page-content">
+    <div class="journal-3d-viewer-stage journal-3d-viewer-page-stage"></div>
+  </div>
+</div>

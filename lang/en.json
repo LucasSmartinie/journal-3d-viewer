@@ -1,7 +1,23 @@
 {
+  "TYPES": {
+    "JournalEntryPage": {
+      "journal-3d-viewer.model": "3D Model"
+    },
+    "HINTS": {
+      "JournalEntryPage": {
+        "journal-3d-viewer.model": "Shows a .glb or .gltf model that each player rotates on their own screen."
+      }
+    }
+  },
   "JOURNAL3D": {
     "Prototype": {
       "Title": "3D viewer prototype"
+    },
+    "Page": {
+      "Src": {
+        "Label": "Model file",
+        "Hint": "Prefer .glb: it is a single file. A .gltf needs its .bin and texture files in the same folder, and Foundry's upload does not accept .bin files."
+      }
     }
   }
 }

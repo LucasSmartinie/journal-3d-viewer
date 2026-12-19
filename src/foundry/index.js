@@ -1,5 +1,7 @@
 import { createCatalogs } from "../catalogs.js";
 import { MODULE_ID } from "./constants.js";
+import { MODEL_PAGE_TYPE, ModelPageData } from "./model-page-data.js";
+import { ModelPageSheet } from "./model-page-sheet.js";
 import { PrototypeCubeApp } from "./prototype-app.js";
 
 /**
@@ -7,11 +9,25 @@ import { PrototypeCubeApp } from "./prototype-app.js";
  * (game, foundry, Hooks, ui, CONFIG). Enforced by ESLint and dependency-cruiser.
  */
 const catalogs = createCatalogs();
+ModelPageSheet.catalogs = catalogs;
 
 Hooks.once("init", () => {
-  // F1: register the page sub-type here:
-  //   Object.assign(CONFIG.JournalEntryPage.dataModels, { [`${MODULE_ID}.model`]: ModelPageData });
-  //   foundry.applications.apps.DocumentSheetConfig.registerSheet(...)
+  Object.assign(CONFIG.JournalEntryPage.dataModels, { [MODEL_PAGE_TYPE]: ModelPageData });
+  CONFIG.JournalEntryPage.typeIcons[MODEL_PAGE_TYPE] = "fa-solid fa-cube";
+  // Registration id is `${MODULE_ID}.${ModelPageSheet.name}`: keep the class name stable.
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(
+    foundry.documents.JournalEntryPage,
+    MODULE_ID,
+    ModelPageSheet,
+    {
+      types: [MODEL_PAGE_TYPE],
+      makeDefault: true,
+      label: () =>
+        game.i18n.format("JOURNALENTRYPAGE.DefaultPageSheet", {
+          page: game.i18n.localize(`TYPES.JournalEntryPage.${MODEL_PAGE_TYPE}`),
+        }),
+    },
+  );
   console.log(`${MODULE_ID} | init`);
 });
 

@@ -19,3 +19,11 @@
 .application.journal-3d-viewer .window-content {
   padding: 0;
 }
+
+/* 3D model page (view mode, inside the journal): a 16:9 strip that follows the page width. */
+.journal-3d-viewer-page-stage {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  min-height: 0;
+  max-height: 70vh;
+}
