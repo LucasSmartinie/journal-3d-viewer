@@ -31,11 +31,12 @@ carregamento e erro e o esquema de dados completo do `docs/ARCHITECTURE.md` com 
 - [Quem pode fazer o quê](issues/06-quem-pode-fazer-o-que.md): salvar e limpar a **initial view** = quem pode editar a página (GM, Assistente, dono), sem `gmOnlyFields`; compêndio trancado só reseta; observadores fazem tudo que é local.
 - [Quando o visualizador liga e quantos ficam ativos](issues/07-quando-o-visualizador-liga.md): liga sozinho ao entrar na área visível; máximo de 7 **active viewers**, desligando o mais antigo fora da tela; **local camera** lembrada em memória ao religar; mensagem + "Recarregar" se o contexto WebGL cair.
 - [Fundo e iluminação no F1](issues/08-fundo-e-iluminacao-no-f1.md): fixos, sem interface; fundo transparente sobre a variável do tema; `studio` = `RoomEnvironment` gerado no código + luz principal suave.
+- [Como o GM acha o novo tipo de página](issues/09-como-o-gm-acha-o-novo-tipo.md): rótulo "Modelo 3D"/"3D Model", dica traduzida, ícone `fa-cube`; o Foundry já abre a edição; protótipo do cubo removido, API mantém `loaders` e `modes`.
 - [Como outros módulos V14 mostram GLB](issues/02-glb-em-outros-modulos.md): nenhum mostra GLB em página de diário; licenças só permitem estudo; riscos são roda do mouse x rolagem, contexto WebGL perdido, CORS e Draco por CDN.
 
 ## Not yet specified
 
-_(vazio)_
+_(vazio: todos os tickets resolvidos em 2026-12-18; o caminho até a spec está livre. Próximo passo: `/to-spec`.)_
 
 ## Out of scope
 
