@@ -31,10 +31,10 @@ describe("ModelViewer", () => {
     viewer.dispose();
   });
 
-  it("auto-frames a model when asked", () => {
+  it("auto-frames a model when there is no initial view", () => {
     const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshBasicMaterial());
-    viewer.setModel(mesh, { autoFrame: true });
+    viewer.setModel(mesh); // no initial view: automatic framing
     expect(viewer.camera.position.length()).toBeGreaterThan(8);
     viewer.dispose();
   });

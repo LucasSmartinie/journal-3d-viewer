@@ -49,7 +49,7 @@ describe("display modes follow the viewer's target", () => {
     const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer });
     viewer.setMode({ id: "spy", attach: (c) => ((ctx = c), { update() {}, detach() {} }) });
 
-    viewer.setModel(offOriginMesh(), { autoFrame: true });
+    viewer.setModel(offOriginMesh()); // no initial view: automatic framing
 
     expect(viewer.target.toArray()).toEqual([5, 3, -2]);
     expect(ctx.target).toBe(viewer.target);
@@ -63,7 +63,7 @@ describe("display modes follow the viewer's target", () => {
     const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer });
     viewer.setMode(mode, options);
 
-    viewer.setModel(offOriginMesh(), { autoFrame: true });
+    viewer.setModel(offOriginMesh()); // no initial view: automatic framing
     viewer.mode.update(1 / 60);
 
     expect(aimError(viewer)).toBeLessThan(1e-6);
