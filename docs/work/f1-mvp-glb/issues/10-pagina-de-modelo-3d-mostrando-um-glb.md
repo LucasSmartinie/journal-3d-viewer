@@ -8,7 +8,7 @@ afetar o GM. Fatia inicial da [spec do F1](../spec.md): esquema completo, ficha 
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] O manifesto declara o subtipo da **3D model page** (`src` como caminho de arquivo da categoria de gráficos) e o
       tipo é registrado com modelo de dados e ficha próprios, como ficha padrão do tipo.
