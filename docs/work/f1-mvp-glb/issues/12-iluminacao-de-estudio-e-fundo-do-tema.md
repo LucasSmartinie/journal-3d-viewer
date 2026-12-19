@@ -8,7 +8,7 @@ iluminação" na [spec do F1](../spec.md).
 
 **Blocked by:** 10 (Página de modelo 3D mostrando um GLB)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] Com `lighting` = `studio` (padrão), o **viewer** usa o ambiente neutro e a luz principal suave; o ambiente é
       liberado no `dispose()`.
