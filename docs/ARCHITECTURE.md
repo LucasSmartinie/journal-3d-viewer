@@ -53,20 +53,22 @@ export const myMode = {
 Rules: a mode may move the camera and rotate `pivot`, never write documents. A mode must work if
 `detach()` is followed by another mode's `attach()` on the same viewer.
 
-## Page data (F1, planned)
+## Page data (F1; spec in docs/work/f1-mvp-glb/spec.md)
 
 `TypeDataModel` for sub-type `journal-3d-viewer.model`. Every field has a default.
 
-| Field         | Type                         | Default      |
-| ------------- | ---------------------------- | ------------ |
-| `src`         | file path (model)            | `""`         |
-| `mtl`         | file path (OBJ only)         | `""`         |
-| `mode`        | string, a registered mode id | `"orbit"`    |
-| `modeOptions` | object                       | `{}`         |
-| `camera`      | `{ position, target, fov }`  | auto-frame   |
-| `background`  | colour or empty              | `""` (theme) |
-| `lighting`    | preset id                    | `"studio"`   |
-| `autoFrame`   | boolean                      | `true`       |
+| Field         | Type                                  | Default                      |
+| ------------- | ------------------------------------- | ---------------------------- |
+| `src`         | file path (model)                     | `""`                         |
+| `mtl`         | file path (OBJ only)                  | `""`                         |
+| `mode`        | string, a registered mode id          | `"orbit"`                    |
+| `modeOptions` | object                                | `{}`                         |
+| `initialView` | `{ position, target, fov }` or `null` | `null` (= automatic framing) |
+| `background`  | colour or empty                       | `""` (theme)                 |
+| `lighting`    | preset id                             | `"studio"`                   |
+
+`src` accepts `.glb`/`.gltf` in F1 (validated in the data model). Changing `src` clears `initialView`.
+`initialView` is the only field the module writes from the viewer (golden rule 1). Terms: `GLOSSARY.md`.
 
 Declare the sub-type in `module.json` → `documentTypes.JournalEntryPage.model` in F1, together with the
 data model and sheet registration in `src/foundry/index.js`.
