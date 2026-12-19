@@ -1,4 +1,10 @@
 import { disposeObject3D } from "../core/dispose.js";
+import {
+  classifyLoadError,
+  loadErrorMessageKey,
+  pageViewState,
+  validateModelSrc,
+} from "../core/page-rules.js";
 import { ModelViewer } from "../core/viewer.js";
 import { MODULE_ID } from "./constants.js";
 
@@ -6,6 +12,8 @@ const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
 
 const TEMPLATES = `modules/${MODULE_ID}/templates/model-page`;
 const STAGE_SELECTOR = `.${MODULE_ID}-page-stage`;
+const VIEWER_SELECTOR = `.${MODULE_ID}-viewer`;
+const STATUS_CLASS = `${MODULE_ID}-status`;
 
 /**
  * Sheet of a 3D model page.
@@ -55,8 +63,18 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   /** @type {ModelViewer | null} */
   #viewer = null;
 
-  /** `src` currently loaded (or loading) in the viewer. */
+  /** `src` shown in the viewer. Set only once its load succeeded, so a failed file is tried again. */
   #loadedSrc = "";
+
+  /** `src` being downloaded right now ("" when nothing is loading). */
+  #loadingSrc = "";
+
+  /**
+   * Last failed load. While the page keeps this `src`, the error stays on screen and the file is not
+   * fetched again on every journal re-render; choosing another file, or reopening the page, retries.
+   * @type {{ src: string, kind: import("../core/page-rules.js").LoadErrorKind } | null}
+   */
+  #failure = null;
 
   /** Increases on every load request, so a slow load for an old `src` is discarded. */
   #loadToken = 0;
@@ -79,6 +97,23 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     }
   }
 
+  /**
+   * Rejects a model file the page cannot show with a short translated message (the data model would
+   * reject it too, but its error lists the whole field path) and puts the field back to the saved file.
+   * @param {SubmitEvent} event
+   * @param {HTMLFormElement} form
+   * @param {any} formData
+   * @param {object} [updateData]
+   */
+  _prepareSubmitData(event, form, formData, updateData) {
+    const key = validateModelSrc(formData.object?.["system.src"]);
+    if (key) {
+      this.render();
+      throw new Error(game.i18n.localize(key));
+    }
+    return super._prepareSubmitData(event, form, formData, updateData);
+  }
+
   /** @param {...any} args */
   async _onRender(...args) {
     await super._onRender(...args);
@@ -86,10 +121,15 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     const stage = this.element.querySelector(STAGE_SELECTOR);
     if (!stage) return;
     const src = this.document.system?.src ?? "";
-    if (!src) {
+    if (this.#failure && this.#failure.src !== src) this.#failure = null;
+    // No file, or a file that failed: no WebGL context at all, just the message.
+    if (!src || this.#failure) {
       this.#disposeViewer();
+      this.#renderStatus();
       return;
     }
+    // A new file gets a fresh viewer, so the previous model never stays on screen under the new one.
+    if (this.#viewer && src !== this.#loadedSrc && src !== this.#loadingSrc) this.#disposeViewer();
     // The journal re-renders every shown page on any update. Keep the same viewer and only move its
     // canvas into the new DOM; the viewer sizes itself with a ResizeObserver once the element is in the
     // document, so nothing is measured here.
@@ -99,7 +139,57 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       this.#viewer.mount(/** @type {HTMLElement} */ (stage));
       this.#viewer.setInitialView(this.document.system.initialView ?? null);
     } else this.#createViewer(/** @type {HTMLElement} */ (stage));
-    if (src !== this.#loadedSrc) this.#loadModel(src);
+    if (src !== this.#loadedSrc && src !== this.#loadingSrc) this.#loadModel(src);
+    this.#renderStatus();
+  }
+
+  /**
+   * Shows the page state (no file, loading, load error) on top of the stage and hides the toolbar
+   * buttons that need a loaded model. Called on render and when a load finishes, without re-rendering.
+   */
+  #renderStatus() {
+    const container = this.element?.querySelector(VIEWER_SELECTOR);
+    if (!container) return;
+    const src = this.document.system?.src ?? "";
+    const state = pageViewState({
+      src,
+      loading: !!src && src === this.#loadingSrc,
+      error: this.#failure?.kind,
+    });
+    /** @type {HTMLElement} */ (container).dataset.state = state;
+    const save = container.querySelector('[data-action="journal3dSaveInitialView"]');
+    if (save) /** @type {HTMLButtonElement} */ (save).disabled = state !== "ready";
+    container.querySelector(`.${STATUS_CLASS}`)?.remove();
+    if (state === "ready") return;
+
+    const status = document.createElement("div");
+    status.classList.add(STATUS_CLASS);
+    status.dataset.state = state;
+    const icon = document.createElement("i");
+    icon.inert = true;
+    /** @type {string[]} */
+    const lines = [];
+    if (state === "empty") {
+      icon.className = "fa-solid fa-cube";
+      lines.push(game.i18n.localize("JOURNAL3D.Viewer.Empty"));
+      if (this.isEditable) lines.push(game.i18n.localize("JOURNAL3D.Viewer.EmptyHint"));
+    } else if (state === "loading") {
+      icon.className = "fa-solid fa-spinner fa-spin";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      lines.push(game.i18n.localize("JOURNAL3D.Viewer.Loading"));
+    } else {
+      icon.className = "fa-solid fa-triangle-exclamation";
+      status.setAttribute("role", "alert");
+      lines.push(game.i18n.localize(loadErrorMessageKey(this.#failure?.kind ?? "invalid")));
+    }
+    status.append(icon);
+    for (const text of lines) {
+      const p = document.createElement("p");
+      p.textContent = text;
+      status.append(p);
+    }
+    container.append(status);
   }
 
   /** @param {HTMLElement} stage */
@@ -122,11 +212,11 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   async #loadModel(src) {
     const viewer = this.#viewer;
     if (!viewer) return;
-    this.#loadedSrc = src;
     const token = ++this.#loadToken;
+    this.#loadingSrc = src;
     const loader = ModelPageSheet.catalogs?.loaders.findForPath(src);
     if (!loader) {
-      console.error(`${MODULE_ID} | No loader for "${src}"`);
+      this.#onLoadFailed(src, new Error(`No loader for "${src}"`));
       return;
     }
     try {
@@ -137,10 +227,26 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
         return;
       }
       viewer.setModel(object);
+      this.#loadingSrc = "";
+      this.#loadedSrc = src;
+      this.#renderStatus();
     } catch (error) {
       if (token !== this.#loadToken) return;
-      console.error(`${MODULE_ID} | Could not load "${src}"`, error);
+      this.#onLoadFailed(src, error);
     }
+  }
+
+  /**
+   * Logs the original error for whoever needs to diagnose it, frees the viewer (and any previous
+   * model) and shows the translated message in its place.
+   * @param {string} src
+   * @param {unknown} error
+   */
+  #onLoadFailed(src, error) {
+    console.error(`${MODULE_ID} | Could not load "${src}"`, error);
+    this.#disposeViewer();
+    this.#failure = { src, kind: classifyLoadError(error) };
+    this.#renderStatus();
   }
 
   /**
@@ -158,7 +264,9 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
    */
   static async #onSaveInitialView() {
     const viewer = this.#viewer;
-    if (!viewer || !this.isEditable) return;
+    // Until the model is loaded the camera is the default one, not a view of this model.
+    if (!viewer || !this.isEditable || !this.#loadedSrc) return;
+    if (this.#loadedSrc !== this.document.system.src) return;
     await this.document.update({ "system.initialView": viewer.getLocalCamera() });
     ui.notifications.info(game.i18n.localize("JOURNAL3D.Viewer.InitialViewSaved"));
   }
@@ -184,17 +292,20 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     this.#viewer?.dispose();
     this.#viewer = null;
     this.#loadedSrc = "";
+    this.#loadingSrc = "";
   }
 
   /** The journal hid this page (other page in single-page mode) without closing the sheet. */
   _onCloseView() {
     this.#disposeViewer();
+    this.#failure = null;
     super._onCloseView();
   }
 
   /** @param {...any} args */
   _onClose(...args) {
     this.#disposeViewer();
+    this.#failure = null;
     super._onClose(...args);
   }
 }

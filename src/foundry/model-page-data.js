@@ -1,10 +1,27 @@
-import { clearsInitialView, initialViewClearedBySrcChange } from "../core/page-rules.js";
+import { clearsInitialView, initialViewClearedBySrcChange, validateModelSrc } from "../core/page-rules.js";
 
 const { TypeDataModel } = foundry.abstract;
 const { FilePathField, NumberField, ObjectField, SchemaField, StringField } = foundry.data.fields;
 
 /** Sub-type id as stored on the document (module id + the key declared in module.json). */
 export const MODEL_PAGE_TYPE = "journal-3d-viewer.model";
+
+/**
+ * Model file path. Keeps the core file picker of the GRAPHICS category (which also lists .fbx, .obj,
+ * .stl...), but accepts only the extensions the page can show, with a translated message. Any origin
+ * is fine (Data folder, S3, Forge, a pasted URL): only the extension is checked. Empty is handled by
+ * `blank: true` before this runs.
+ */
+class ModelFilePathField extends FilePathField {
+  /**
+   * @param {unknown} value
+   * @param {object} _options
+   */
+  _validateType(value, _options) {
+    const key = validateModelSrc(value);
+    if (key) throw new Error(game.i18n?.localize(key) ?? key);
+  }
+}
 
 /** A `{x, y, z}` vector stored inside the initial view. */
 function vectorField() {
@@ -23,7 +40,7 @@ function vectorField() {
 export class ModelPageData extends TypeDataModel {
   static defineSchema() {
     return {
-      src: new FilePathField({
+      src: new ModelFilePathField({
         categories: ["GRAPHICS"],
         required: true,
         nullable: false,

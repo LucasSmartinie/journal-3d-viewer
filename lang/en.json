@@ -16,7 +16,8 @@
     "Page": {
       "Src": {
         "Label": "Model file",
-        "Hint": "Prefer .glb: it is a single file. A .gltf needs its .bin and texture files in the same folder, and Foundry's upload does not accept .bin files."
+        "Hint": "Prefer .glb: it is a single file. A .gltf needs its .bin and texture files in the same folder, and Foundry's upload does not accept .bin files.",
+        "Invalid": "Choose a .glb or .gltf file. Other formats are not supported yet."
       },
       "InitialViewClearedBySrc": "The model file changed, so the initial view was removed. The page now uses automatic framing."
     },
@@ -25,7 +26,15 @@
       "SaveInitialView": "Save current view as initial",
       "ClearInitialView": "Back to automatic framing",
       "InitialViewSaved": "Initial view saved",
-      "InitialViewCleared": "Initial view removed"
+      "InitialViewCleared": "Initial view removed",
+      "Empty": "No model chosen",
+      "EmptyHint": "Edit the page to choose a .glb file",
+      "Loading": "Loading…",
+      "Error": {
+        "NotFound": "File not found. Check the path or upload the file again.",
+        "Blocked": "The file server blocked access (CORS). Use a file in the Foundry Data folder or a server that allows access.",
+        "Invalid": "Invalid or corrupted file: it is not a readable glTF model."
+      }
     }
   }
 }

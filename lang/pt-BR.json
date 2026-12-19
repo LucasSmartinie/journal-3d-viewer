@@ -16,7 +16,8 @@
     "Page": {
       "Src": {
         "Label": "Arquivo do modelo",
-        "Hint": "Prefira .glb: é um arquivo só. Um .gltf precisa dos arquivos .bin e das texturas na mesma pasta, e o upload do Foundry não aceita arquivos .bin."
+        "Hint": "Prefira .glb: é um arquivo só. Um .gltf precisa dos arquivos .bin e das texturas na mesma pasta, e o upload do Foundry não aceita arquivos .bin.",
+        "Invalid": "Escolha um arquivo .glb ou .gltf. Outros formatos ainda não são aceitos."
       },
       "InitialViewClearedBySrc": "O arquivo do modelo mudou, então a vista inicial foi removida. A página agora usa o enquadramento automático."
     },
@@ -25,7 +26,15 @@
       "SaveInitialView": "Salvar vista atual como inicial",
       "ClearInitialView": "Voltar ao enquadramento automático",
       "InitialViewSaved": "Vista inicial salva",
-      "InitialViewCleared": "Vista inicial removida"
+      "InitialViewCleared": "Vista inicial removida",
+      "Empty": "Nenhum modelo escolhido",
+      "EmptyHint": "Edite a página para escolher um arquivo .glb",
+      "Loading": "Carregando…",
+      "Error": {
+        "NotFound": "Arquivo não encontrado. Confira o caminho ou envie o arquivo de novo.",
+        "Blocked": "O servidor do arquivo bloqueou o acesso (CORS). Use um arquivo da pasta Data do Foundry ou um servidor que permita o acesso.",
+        "Invalid": "Arquivo inválido ou corrompido: não é um modelo glTF legível."
+      }
     }
   }
 }

@@ -35,3 +35,89 @@ export function initialViewClearedBySrcChange(systemChanged) {
   if (!systemChanged || typeof systemChanged !== "object") return false;
   return "src" in systemChanged && "initialView" in systemChanged && systemChanged.initialView === null;
 }
+
+/** File extensions a 3D model page accepts in F1 (lower case, without the dot). */
+export const ACCEPTED_MODEL_EXTENSIONS = Object.freeze(["glb", "gltf"]);
+
+/**
+ * Is this a model file the page accepts? Only the extension counts: Data paths, S3/Forge paths and
+ * absolute URLs from any origin are all fine. A query string or hash after the extension is ignored,
+ * and so is the case of the extension.
+ *
+ * @param {unknown} path
+ * @returns {boolean}
+ */
+export function isAcceptedModelPath(path) {
+  if (typeof path !== "string" || !path) return false;
+  const bare = path.replace(/[?#].*$/s, "");
+  const match = /\.([^./\\]+)$/.exec(bare);
+  return !!match && ACCEPTED_MODEL_EXTENSIONS.includes(match[1].toLowerCase());
+}
+
+/**
+ * Validates a page's `src`. Empty is allowed (a new page has no file yet).
+ *
+ * @param {unknown} src
+ * @returns {string | null} Translation key of the problem, or null when the value is valid.
+ */
+export function validateModelSrc(src) {
+  if (src == null || src === "") return null;
+  return isAcceptedModelPath(src) ? null : "JOURNAL3D.Page.Src.Invalid";
+}
+
+/** @typedef {"empty" | "loading" | "error" | "ready"} PageViewState */
+
+/**
+ * What the viewer area of a page shows. Without a file nothing else matters and no WebGL is created.
+ *
+ * @param {{ src?: unknown, loading?: boolean, error?: unknown }} state
+ * @returns {PageViewState}
+ */
+export function pageViewState({ src, loading, error } = {}) {
+  if (!src) return "empty";
+  if (loading) return "loading";
+  if (error) return "error";
+  return "ready";
+}
+
+/** @typedef {"notFound" | "blocked" | "invalid"} LoadErrorKind */
+
+/** Messages browsers give a fetch that failed at network level (CORS, offline): Chrome, Firefox, Safari. */
+const NETWORK_FAILURE = /failed to fetch|networkerror|load failed/i;
+
+/**
+ * Sorts a model load failure into what the user can do about it.
+ * - `notFound`: HTTP 404/410 (three's FileLoader throws an HttpError with the fetch `response`).
+ * - `blocked`: HTTP 401/403, or a fetch TypeError (the browser hides CORS failures behind it).
+ * - `invalid`: everything else (parse errors, other HTTP statuses, unknown values).
+ *
+ * @param {unknown} error
+ * @returns {LoadErrorKind}
+ */
+export function classifyLoadError(error) {
+  if (!error || typeof error !== "object") return "invalid";
+  const err = /** @type {{ response?: { status?: unknown }, status?: unknown, message?: unknown }} */ (error);
+  const status = err.response?.status ?? err.status;
+  if (typeof status === "number") {
+    if (status === 404 || status === 410) return "notFound";
+    if (status === 401 || status === 403) return "blocked";
+    return "invalid";
+  }
+  if (error instanceof TypeError && NETWORK_FAILURE.test(String(err.message ?? ""))) return "blocked";
+  return "invalid";
+}
+
+/** @type {Record<LoadErrorKind, string>} */
+const LOAD_ERROR_KEYS = {
+  notFound: "JOURNAL3D.Viewer.Error.NotFound",
+  blocked: "JOURNAL3D.Viewer.Error.Blocked",
+  invalid: "JOURNAL3D.Viewer.Error.Invalid",
+};
+
+/**
+ * @param {LoadErrorKind} kind
+ * @returns {string} Translation key of the message shown in the viewer.
+ */
+export function loadErrorMessageKey(kind) {
+  return LOAD_ERROR_KEYS[kind] ?? LOAD_ERROR_KEYS.invalid;
+}

@@ -65,3 +65,42 @@
 .journal-3d-viewer-tools .journal-3d-viewer-tool:focus-visible {
   outline: 2px solid var(--color-warm-2, currentColor);
 }
+
+/* Page state on top of the stage: no file, loading, or a load error (set by the sheet). */
+.journal-3d-viewer-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-text-primary);
+  pointer-events: none;
+}
+
+.journal-3d-viewer-status > i {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+  color: var(--color-text-secondary);
+}
+
+.journal-3d-viewer-status[data-state="error"] > i {
+  color: var(--color-level-error, currentColor);
+}
+
+.journal-3d-viewer-status > p {
+  margin: 0;
+}
+
+.journal-3d-viewer-status > p + p {
+  color: var(--color-text-secondary);
+}
+
+/* Saving a view needs a loaded model; the other tools need a viewer at all. */
+.journal-3d-viewer-viewer:not([data-state="ready"]) [data-action="journal3dSaveInitialView"],
+.journal-3d-viewer-viewer[data-state="error"] .journal-3d-viewer-tools {
+  display: none;
+}
