@@ -10,7 +10,7 @@ navegador descarregou o modelo 3D para liberar memória" com "Recarregar". Ver "
 
 **Blocked by:** 11 (Initial view: salvar, limpar e resetar), pelo retrato da **local camera**
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] Controle de **active viewers** num módulo puro, sem Foundry e sem WebGL, com testes unitários usando viewers
       falsos: limite de 7; desliga o há mais tempo fora da tela; recusa quando todos estão visíveis; "Carregar aqui"
