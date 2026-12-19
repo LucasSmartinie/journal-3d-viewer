@@ -8,7 +8,7 @@ afetar o GM. Fatia inicial da [spec do F1](../spec.md): esquema completo, ficha 
 
 **Blocked by:** None (can start immediately)
 
-**Status:** in-progress
+**Status:** done
 
 - [x] O manifesto declara o subtipo da **3D model page** (`src` como caminho de arquivo da categoria de gráficos) e o
       tipo é registrado com modelo de dados e ficha próprios, como ficha padrão do tipo.
@@ -28,7 +28,7 @@ afetar o GM. Fatia inicial da [spec do F1](../spec.md): esquema completo, ficha 
 - [x] Nada do que o usuário faz com a câmera chama `update`, `setFlag` ou `updateSource` (regra de ouro 1).
 - [x] `npm run check` verde; testes unitários novos só onde houver lógica pura (o grosso deste ticket é verificado à
       mão).
-- [ ] Checagem manual (orquestrador): GM no aplicativo e jogador num navegador em `http://localhost:30000` giram o
+- [x] Checagem manual (orquestrador): GM no aplicativo e jogador num navegador em `http://localhost:30000` giram o
       mesmo modelo de forma independente, e o documento da página não muda.
 
 ## Comments
@@ -37,3 +37,5 @@ afetar o GM. Fatia inicial da [spec do F1](../spec.md): esquema completo, ficha 
   implementação, `47bd423` correções da revisão). Reviewer: APPROVE. Critérios de código marcados com base no
   código, nos testes e na leitura do Foundry 14.371; o comportamento em execução depende da checagem manual do
   orquestrador. Status fica `in-progress` até essa checagem.
+- 2026-12-18: checagem manual do orquestrador no Foundry passou em todos os itens (criar página, órbita centrada no
+  modelo, re-render sem recarregar, troca de arquivo, liberação de WebGL, dois usuários, cubo antigo). Status `done`.
