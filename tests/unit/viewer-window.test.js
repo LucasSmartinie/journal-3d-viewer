@@ -224,4 +224,16 @@ describe("ModelViewer in the window of its container (detached windows)", () => 
     viewer.dispose();
     expect(globals.cancelAnimationFrame).toHaveBeenCalledWith(999);
   });
+  it("follows the container into another window on the next frame, without being told", () => {
+    const { A, container, viewer, model } = viewerInWindowA();
+    const B = fakeWindow(22);
+    const tick = A.requestAnimationFrame.mock.calls[0][0];
+    container.ownerDocument = { defaultView: B }; // the journal re-rendered inside a detached window
+
+    tick(16);
+
+    expectRebuiltInWindowB({ A, B, viewer, model, target: container });
+    expect(viewer.syncWindow()).toBe(false);
+    viewer.dispose();
+  });
 });

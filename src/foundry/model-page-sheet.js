@@ -89,6 +89,17 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
    */
   static catalogs = null;
 
+  /** View instances that show a viewer area, so window changes (detach/attach) can reach them. */
+  static #shown = new Set();
+
+  /**
+   * Called after Foundry opened or closed a detached window: every shown page re-checks which browser
+   * window its element lives in (page sheets inside a journal get no callback of their own).
+   */
+  static syncDetachedWindows() {
+    for (const sheet of ModelPageSheet.#shown) sheet.syncDetachedWindow();
+  }
+
   static DEFAULT_OPTIONS = {
     classes: [`${MODULE_ID}-page`],
     window: { icon: "fa-solid fa-cube" },
@@ -144,6 +155,9 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
 
   /** Reports when the viewer area enters or leaves the visible area of the journal. */
   #visibility = /** @type {IntersectionObserver | null} */ (null);
+
+  /** Browser window `#visibility` was created by (detached journals live in another one). */
+  #visibilityWindow = /** @type {any} */ (null);
 
   /** Element `#visibility` watches (replaced on every render). */
   #observed = /** @type {Element | null} */ (null);
@@ -327,6 +341,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     const area = this.element.querySelector(VIEWER_SELECTOR);
     // The model may have failed synchronously (no loader), which already released the slot.
     if (area && this.#slot) this.#observeVisibility(area);
+    ModelPageSheet.#shown.add(this);
     this.#renderStatus();
   }
 
@@ -398,22 +413,48 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
    * @param {Element} area
    */
   #observeVisibility(area) {
-    if (this.#observed === area) return;
-    const IO = globalThis.IntersectionObserver;
+    const win = area.ownerDocument?.defaultView ?? globalThis;
+    if (this.#observed === area && this.#visibilityWindow === win) return;
+    const IO = win.IntersectionObserver;
     if (!IO) {
       this.#slot?.show();
       return;
     }
+    // An observer only sees elements of its own browser window: a detached journal (`detachWindow`)
+    // needs one created by the window the page now lives in.
+    if (this.#visibility && this.#visibilityWindow !== win) {
+      this.#visibility.disconnect();
+      this.#visibility = null;
+      this.#observed = null;
+    }
+    this.#visibilityWindow = win;
     this.#visibility ??= new IO((entries) => this.#onVisibility(entries));
     if (this.#observed) this.#visibility.unobserve(this.#observed);
     this.#observed = area;
     this.#visibility.observe(area);
   }
 
+  /**
+   * The page element may have moved to another browser window without a render (the journal was
+   * detached or attached again, or re-rendered inside a detached window). Re-watch the viewer area
+   * from the right window and let the viewer follow. Returns true when something changed.
+   */
+  syncDetachedWindow() {
+    const area = this.#observed;
+    if (!area) return false;
+    const win = area.ownerDocument?.defaultView ?? globalThis;
+    const moved = win !== this.#visibilityWindow;
+    if (moved) this.#observeVisibility(area);
+    const viewerMoved = this.#viewer?.syncWindow() ?? false;
+    return moved || viewerMoved;
+  }
+
   /** @param {IntersectionObserverEntry[]} entries */
   #onVisibility(entries) {
     const entry = entries.filter((e) => e.target === this.#observed).at(-1);
     if (!entry) return;
+    // Not intersecting because it now lives in another window: watch it from there instead.
+    if (!entry.isIntersecting && this.syncDetachedWindow()) return;
     if (!this.document.system?.src || this.#failure) return;
     const slot = this.#ensureSlot();
     const before = slot.state;
@@ -427,6 +468,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   #releaseSlot() {
     this.#visibility?.disconnect();
     this.#visibility = null;
+    this.#visibilityWindow = null;
     this.#observed = null;
     const slot = this.#slot;
     this.#slot = null;
@@ -747,6 +789,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
 
   /** The journal hid this page (other page in single-page mode) without closing the sheet. */
   _onCloseView() {
+    ModelPageSheet.#shown.delete(this);
     this.#releaseSlot();
     this.#failure = null;
     super._onCloseView();
@@ -754,6 +797,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
 
   /** @param {...any} args */
   _onClose(...args) {
+    ModelPageSheet.#shown.delete(this);
     this.#releaseSlot();
     this.#failure = null;
     // Reopening the edit sheet asks the size again (the file may have been replaced under the same name).

@@ -30,6 +30,15 @@ Hooks.once("init", () => {
   console.log(`${MODULE_ID} | init`);
 });
 
+// Detaching a window moves the same elements into another browser window without re-rendering, and the
+// hook runs just before the move: check on the next task, and once more a little later.
+for (const hook of ["openDetachedWindow", "closeDetachedWindow"]) {
+  Hooks.on(hook, () => {
+    setTimeout(() => ModelPageSheet.syncDetachedWindows(), 0);
+    setTimeout(() => ModelPageSheet.syncDetachedWindows(), 500);
+  });
+}
+
 Hooks.once("ready", () => {
   const module = game.modules.get(MODULE_ID);
   if (!module) return;

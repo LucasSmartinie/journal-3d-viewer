@@ -52,18 +52,35 @@ import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
 /** @typedef {import("./framing.js").CameraState} CameraState */
 
 /**
+ * The browser window an element lives in. A Foundry window detached with `detachWindow()` moves the
+ * same element into another browser window, whose animation frames and observers are its own.
+ * @param {any} element
+ * @returns {any}
+ */
+function windowOf(element) {
+  return element?.ownerDocument?.defaultView ?? globalThis;
+}
+
+/**
  * The viewer core. It knows three.js and the DOM, never Foundry.
  *
  * Golden rule: camera movement stays in this object's memory. Nothing here writes to a
  * Foundry document, so one user orbiting never changes what other users see.
  */
 export class ModelViewer {
+  /** Window whose animation frames and observers drive this viewer (the container's window). */
+  #win = /** @type {any} */ (globalThis);
+
+  /** Increases whenever the render loop restarts, so a frame of an old loop stops itself. */
+  #loopId = 0;
+
   /**
    * @param {HTMLElement} container
    * @param {ViewerOptions} [options]
    */
   constructor(container, options = {}) {
     this.container = container;
+    this.#win = windowOf(container);
     /** @type {CameraState | null} Initial view from page data; null = automatic framing. */
     this.initialView = options.initialView ? normalizeCamera(options.initialView) : null;
     /** @type {CameraState | null} Automatic framing of the current model; null until a model is set. */
@@ -73,7 +90,7 @@ export class ModelViewer {
       options.createRenderer ??
       (() => new THREE.WebGLRenderer({ antialias: true, alpha: !options.background }));
     this.renderer = createRenderer();
-    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2));
+    this.renderer.setPixelRatio(Math.min(this.#win.devicePixelRatio ?? 1, 2));
     if (options.background) this.renderer.setClearColor(options.background, 1);
     container.append(this.renderer.domElement);
 
@@ -114,8 +131,8 @@ export class ModelViewer {
   };
 
   #observe() {
-    const RO = globalThis.ResizeObserver;
-    const IO = globalThis.IntersectionObserver;
+    const RO = this.#win.ResizeObserver;
+    const IO = this.#win.IntersectionObserver;
     if (RO) {
       this.resizeObserver = new RO(() => this.resize());
       this.resizeObserver.observe(this.container);
@@ -138,6 +155,11 @@ export class ModelViewer {
    */
   mount(container) {
     if (this.disposed || !container) return;
+    if (windowOf(container) !== this.#win) {
+      container.append(this.renderer.domElement);
+      this.#moveToWindow(container);
+      return;
+    }
     const previous = this.container;
     this.container = container;
     if (previous !== container) {
@@ -150,6 +172,33 @@ export class ModelViewer {
     this.resize();
   }
 
+  /**
+   * Call when the container may have moved to another browser window without a new mount (Foundry's
+   * `detachWindow()` adopts the same element into the new window). Rebuilds the render loop and the
+   * observers there; the model and the local camera stay as they are.
+   * @returns {boolean} True when the window had changed.
+   */
+  syncWindow() {
+    if (this.disposed || windowOf(this.container) === this.#win) return false;
+    this.#moveToWindow(this.container);
+    return true;
+  }
+
+  /** @param {HTMLElement} container A container in a different window than the current one. */
+  #moveToWindow(container) {
+    this.resizeObserver?.disconnect();
+    this.intersectionObserver?.disconnect();
+    this.resizeObserver = undefined;
+    this.intersectionObserver = undefined;
+    this.#win.cancelAnimationFrame?.(this.frame);
+    this.container = container;
+    this.#win = windowOf(container);
+    this.renderer.setPixelRatio(Math.min(this.#win.devicePixelRatio ?? 1, 2));
+    this.visible = true;
+    this.#observe();
+    if (!this.contextLost) this.#loop();
+  }
+
   resize() {
     const width = Math.max(this.container.clientWidth || 1, 1);
     const height = Math.max(this.container.clientHeight || 1, 1);
@@ -159,11 +208,20 @@ export class ModelViewer {
   }
 
   #loop() {
-    const raf = globalThis.requestAnimationFrame;
-    if (!raf) return;
+    const win = this.#win;
+    if (!win.requestAnimationFrame) return;
+    const raf = (/** @type {FrameRequestCallback} */ cb) => win.requestAnimationFrame(cb);
+    const id = ++this.#loopId;
     const tick = (/** @type {number} */ timestamp) => {
-      // A lost context cannot draw; stop the loop instead of rendering into it.
-      if (this.disposed || this.contextLost) return;
+      // A lost context cannot draw; stop the loop instead of rendering into it. A loop replaced by
+      // one in another window stops too.
+      if (this.disposed || this.contextLost || id !== this.#loopId) return;
+      // The container was moved into another browser window (detached Foundry window, or a journal
+      // that re-rendered inside one): carry on with that window's frames and observers.
+      if (windowOf(this.container) !== win) {
+        this.#moveToWindow(this.container);
+        return;
+      }
       this.frame = raf(tick);
       this.timer.update(timestamp);
       const delta = Math.min(this.timer.getDelta(), 0.1);
@@ -274,7 +332,7 @@ export class ModelViewer {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    globalThis.cancelAnimationFrame?.(this.frame);
+    this.#win.cancelAnimationFrame?.(this.frame);
     this.mode?.detach();
     this.mode = null;
     this.timer.dispose();
