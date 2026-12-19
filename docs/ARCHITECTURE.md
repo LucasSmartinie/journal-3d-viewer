@@ -3,7 +3,7 @@
 ```
 Journal page (server, synced)          Model files (Data folder)
   type journal-3d-viewer.model           .glb .gltf .obj .mtl textures
-  system: file, mode, initialView, light       |
+  system: src, mode, initialView, lighting       |
         |                                      |
 --------v---- each user's browser (local) -----v----------------------
   Page sheet (src/foundry, ApplicationV2)
