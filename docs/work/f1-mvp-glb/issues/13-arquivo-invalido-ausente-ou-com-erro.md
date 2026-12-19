@@ -1,0 +1,24 @@
+# 13: Arquivo inválido, ausente ou com erro
+
+**What to build:** a **3D model page** trata todos os casos em que não há modelo para mostrar. Extensões fora de
+`.glb`/`.gltf` são recusadas pelo modelo de dados com mensagem traduzida. Sem arquivo, aparece "Nenhum modelo
+escolhido" (e, para quem pode editar, "Edite a página para escolher um arquivo .glb") sem abrir WebGL. Enquanto baixa,
+"Carregando…". Se falhar, uma de três mensagens dentro do **viewer**: arquivo não encontrado, servidor bloqueou o
+acesso (CORS) ou arquivo inválido/corrompido, com o detalhe técnico no console. As regras ficam num módulo puro, sem
+Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [spec do F1](../spec.md).
+
+**Blocked by:** 10 (Página de modelo 3D mostrando um GLB)
+
+**Status:** ready-for-agent
+
+- [ ] Regras puras com testes unitários: extensões aceitas e recusadas (maiúsculas, query e âncora na URL, sem
+      extensão), padrões do esquema, troca de `src` zera `initialView`, classificação de erro em não encontrado /
+      bloqueado (CORS ou rede) / inválido, cada um com sua chave de tradução.
+- [ ] O modelo de dados recusa extensão inválida com mensagem traduzida e o campo volta ao valor anterior.
+- [ ] Qualquer caminho ou URL é aceito (pasta Data, S3, Forge, URL colada); nada é bloqueado por origem.
+- [ ] Página sem arquivo: aviso no lugar do **viewer**, segunda frase só para quem pode editar, nenhum contexto WebGL.
+- [ ] Estado "Carregando…" visível enquanto o arquivo baixa.
+- [ ] As três mensagens de erro aparecem no lugar certo, traduzidas, e o erro original vai para o console.
+- [ ] `npm run check` verde.
+- [ ] Checagem manual: extensão `.fbx` recusada; caminho inexistente; URL externa sem CORS; arquivo `.glb` corrompido;
+      página nova sem arquivo.
