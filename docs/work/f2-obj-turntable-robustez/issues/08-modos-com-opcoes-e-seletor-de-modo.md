@@ -7,7 +7,7 @@ puro no core resolve as opções salvas. Ver "Modos com opções declaradas" na 
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] Helper puro no core: completa padrões, converte tipos, limita `min`/`max`, troca escolha inválida pelo padrão,
       descarta chaves desconhecidas; testes unitários para cada caso.
