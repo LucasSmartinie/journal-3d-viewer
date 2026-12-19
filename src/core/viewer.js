@@ -27,8 +27,10 @@ import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
  * @typedef {object} ViewerOptions
  * @property {(canvas?: HTMLCanvasElement) => THREE.WebGLRenderer} [createRenderer] Injected in tests.
  * @property {string} [background] CSS colour; omit for transparent.
- * @property {unknown} [initialCamera] GM-defined camera from page data.
+ * @property {unknown} [initialView] Initial view saved on the page; null/omitted = automatic framing.
  */
+
+/** @typedef {import("./framing.js").CameraState} CameraState */
 
 /**
  * The viewer core. It knows three.js and the DOM, never Foundry.
@@ -43,7 +45,10 @@ export class ModelViewer {
    */
   constructor(container, options = {}) {
     this.container = container;
-    this.initialCamera = normalizeCamera(options.initialCamera ?? DEFAULT_CAMERA);
+    /** @type {CameraState | null} Initial view from page data; null = automatic framing. */
+    this.initialView = options.initialView ? normalizeCamera(options.initialView) : null;
+    /** @type {CameraState | null} Automatic framing of the current model; null until a model is set. */
+    this.automaticView = null;
 
     const createRenderer =
       options.createRenderer ??
@@ -54,7 +59,7 @@ export class ModelViewer {
     container.append(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(this.initialCamera.fov, 1, 0.01, 1000);
+    this.camera = new THREE.PerspectiveCamera((this.initialView ?? DEFAULT_CAMERA).fov, 1, 0.01, 1000);
     this.target = new THREE.Vector3();
     this.pivot = new THREE.Group();
     this.scene.add(this.pivot);
@@ -140,25 +145,43 @@ export class ModelViewer {
   }
 
   /**
-   * Replaces the model shown and frames it if no GM camera was saved.
+   * Replaces the model shown. Without an initial view the camera moves to the automatic framing of
+   * the new model; with one, the camera is left alone (automatic framing never overwrites it).
    * @param {THREE.Object3D} object
-   * @param {{ autoFrame?: boolean }} [opts]
    */
-  setModel(object, opts = {}) {
+  setModel(object) {
     disposeObject3D(this.pivot);
     this.pivot.clear();
     this.pivot.rotation.set(0, 0, 0);
     this.pivot.add(object);
-    if (opts.autoFrame) {
-      const box = new THREE.Box3().setFromObject(object);
-      if (!box.isEmpty()) {
-        const framed = frameBox(box, this.initialCamera.fov);
-        this.initialCamera = framed;
-        this.camera.near = framed.near;
-        this.camera.far = framed.far;
-        this.resetCamera();
-      }
+    this.automaticView = null;
+    const box = new THREE.Box3().setFromObject(object);
+    if (box.isEmpty()) return;
+    const framed = frameBox(box, DEFAULT_CAMERA.fov);
+    this.automaticView = { position: framed.position, target: framed.target, fov: framed.fov };
+    // Clip planes always follow the model's size, also when an initial view is kept, so a saved
+    // view far from the model does not clip it.
+    const { near } = framed;
+    let { far } = framed;
+    if (this.initialView) {
+      const centre = new THREE.Vector3(framed.target.x, framed.target.y, framed.target.z);
+      const radius = box.getSize(new THREE.Vector3()).length() / 2;
+      const { x, y, z } = this.initialView.position;
+      far = Math.max(far, (centre.distanceTo(new THREE.Vector3(x, y, z)) + radius) * 100);
     }
+    this.camera.near = near;
+    this.camera.far = far;
+    this.camera.updateProjectionMatrix();
+    if (!this.initialView) this.resetCamera();
+  }
+
+  /**
+   * Replaces the initial view used by the next reset. Does not move the local camera, so a user who
+   * is looking at the model when someone else saves a new initial view does not see a jump.
+   * @param {unknown} view `{ position, target, fov }`, or null for automatic framing.
+   */
+  setInitialView(view) {
+    this.initialView = view ? normalizeCamera(view) : null;
   }
 
   /**
@@ -177,15 +200,44 @@ export class ModelViewer {
     });
   }
 
-  /** Puts this user's camera back on the GM-defined view. Local only. */
+  /**
+   * Puts this user's camera back on the initial view, or on the automatic framing of the current
+   * model when there is none. Local only.
+   */
   resetCamera() {
-    const { position, target, fov } = this.initialCamera;
+    this.#applyCamera(this.initialView ?? this.automaticView ?? DEFAULT_CAMERA);
+    this.pivot.rotation.set(0, 0, 0);
+  }
+
+  /**
+   * Plain snapshot of this user's camera (no three.js objects), safe to store or serialise.
+   * @returns {CameraState}
+   */
+  getLocalCamera() {
+    const { x, y, z } = this.camera.position;
+    return {
+      position: { x, y, z },
+      target: { x: this.target.x, y: this.target.y, z: this.target.z },
+      fov: this.camera.fov,
+    };
+  }
+
+  /**
+   * Moves this user's camera to a snapshot taken with getLocalCamera(). Local only.
+   * @param {unknown} snapshot
+   */
+  setLocalCamera(snapshot) {
+    this.#applyCamera(normalizeCamera(snapshot));
+  }
+
+  /** @param {CameraState} view */
+  #applyCamera({ position, target, fov }) {
     this.camera.position.set(position.x, position.y, position.z);
+    // In place: modes hold this same vector (see ModeContext.target).
     this.target.set(target.x, target.y, target.z);
     this.camera.fov = fov;
     this.camera.lookAt(this.target);
     this.camera.updateProjectionMatrix();
-    this.pivot.rotation.set(0, 0, 0);
   }
 
   /** Frees the WebGL context. Browsers allow only a few at once, so always call this on close. */

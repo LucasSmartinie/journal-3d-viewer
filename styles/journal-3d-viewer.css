@@ -27,3 +27,40 @@
   min-height: 0;
   max-height: 70vh;
 }
+
+/* Viewer of a 3D model page: the stage plus a corner toolbar on top of it. */
+.journal-3d-viewer-viewer {
+  position: relative;
+}
+
+/* Icon-only buttons in the top-right corner, shown on hover or keyboard focus. */
+.journal-3d-viewer-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.journal-3d-viewer-viewer:hover .journal-3d-viewer-tools,
+.journal-3d-viewer-tools:focus-within {
+  opacity: 1;
+}
+
+.journal-3d-viewer-tools .journal-3d-viewer-tool {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  /* Core theme button colours, so the toolbar follows the light and dark themes. */
+  color: var(--button-text-color);
+  background: var(--button-background-color);
+}
+
+.journal-3d-viewer-tools .journal-3d-viewer-tool:focus-visible {
+  outline: 2px solid var(--color-warm-2, currentColor);
+}

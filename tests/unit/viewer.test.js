@@ -21,8 +21,8 @@ function fakeRenderer() {
 
 describe("ModelViewer", () => {
   it("starts on the GM camera and resets to it after the user moves", () => {
-    const initialCamera = { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, fov: 50 };
-    const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer, initialCamera });
+    const initialView = { position: { x: 1, y: 2, z: 3 }, target: { x: 0, y: 0, z: 0 }, fov: 50 };
+    const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer, initialView });
     expect(viewer.camera.position.toArray()).toEqual([1, 2, 3]);
 
     viewer.camera.position.set(9, 9, 9); // user orbits locally

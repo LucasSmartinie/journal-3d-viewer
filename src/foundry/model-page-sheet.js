@@ -16,8 +16,9 @@ const STAGE_SELECTOR = `.${MODULE_ID}-page-stage`;
  * The class name is part of the sheet registration id (`journal-3d-viewer.ModelPageSheet`), so it must
  * never change; the Vite build keeps class names for that reason.
  *
- * Golden rule 1: nothing here writes camera state to the document. The viewer's camera lives only in
- * this instance's memory.
+ * Golden rule 1: the viewer's camera lives only in this instance's memory. The one document write is
+ * the explicit "save current view as initial" button (and its "clear" counterpart), which stores
+ * `system.initialView` for users who can edit the page.
  */
 export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   /**
@@ -29,6 +30,12 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   static DEFAULT_OPTIONS = {
     classes: [`${MODULE_ID}-page`],
     window: { icon: "fa-solid fa-cube" },
+    // Prefixed: the journal around the view instance also handles [data-action] clicks.
+    actions: {
+      journal3dResetView: ModelPageSheet.#onResetView,
+      journal3dSaveInitialView: ModelPageSheet.#onSaveInitialView,
+      journal3dClearInitialView: ModelPageSheet.#onClearInitialView,
+    },
   };
 
   static EDIT_PARTS = {
@@ -63,6 +70,13 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   async _prepareContentContext(context, ...args) {
     await super._prepareContentContext(context, ...args);
     context.systemFields = this.document.system.schema.fields;
+    if (this.isView && this.document.system.src) {
+      context.viewerTools = {
+        // GM, Assistant and page owner; false in a locked compendium (DocumentSheetV2#isEditable).
+        canEdit: this.isEditable,
+        hasInitialView: !!this.document.system.initialView,
+      };
+    }
   }
 
   /** @param {...any} args */
@@ -79,8 +93,12 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     // The journal re-renders every shown page on any update. Keep the same viewer and only move its
     // canvas into the new DOM; the viewer sizes itself with a ResizeObserver once the element is in the
     // document, so nothing is measured here.
-    if (this.#viewer) this.#viewer.mount(/** @type {HTMLElement} */ (stage));
-    else this.#createViewer(/** @type {HTMLElement} */ (stage));
+    // A new initial view (saved by someone else, or by this user) only changes the next reset: the
+    // local camera of whoever is looking never jumps.
+    if (this.#viewer) {
+      this.#viewer.mount(/** @type {HTMLElement} */ (stage));
+      this.#viewer.setInitialView(this.document.system.initialView ?? null);
+    } else this.#createViewer(/** @type {HTMLElement} */ (stage));
     if (src !== this.#loadedSrc) this.#loadModel(src);
   }
 
@@ -88,7 +106,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   #createViewer(stage) {
     const system = this.document.system;
     this.#viewer = new ModelViewer(stage, {
-      initialCamera: system.initialView ?? undefined,
+      initialView: system.initialView ?? null,
       background: system.background || undefined,
     });
     const modes = ModelPageSheet.catalogs?.modes;
@@ -114,11 +132,47 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
         disposeObject3D(object);
         return;
       }
-      viewer.setModel(object, { autoFrame: !this.document.system.initialView });
+      viewer.setModel(object);
     } catch (error) {
       if (token !== this.#loadToken) return;
       console.error(`${MODULE_ID} | Could not load "${src}"`, error);
     }
+  }
+
+  /**
+   * Puts this user's local camera back on the initial view (or automatic framing). Everyone can.
+   * @this {ModelPageSheet}
+   */
+  static #onResetView() {
+    this.#viewer?.resetCamera();
+  }
+
+  /**
+   * Saves this user's current local camera as the page's initial view. Does not move the camera.
+   * The only place the module writes camera data to a document (golden rule 1).
+   * @this {ModelPageSheet}
+   */
+  static async #onSaveInitialView() {
+    const viewer = this.#viewer;
+    if (!viewer || !this.isEditable) return;
+    await this.document.update({ "system.initialView": viewer.getLocalCamera() });
+    ui.notifications.info(game.i18n.localize("JOURNAL3D.Viewer.InitialViewSaved"));
+  }
+
+  /**
+   * Removes the initial view, so the page goes back to automatic framing, and moves this user's
+   * local camera there to show the result.
+   * @this {ModelPageSheet}
+   */
+  static async #onClearInitialView() {
+    if (!this.#viewer || !this.isEditable) return;
+    await this.document.update({ "system.initialView": null });
+    const viewer = this.#viewer;
+    if (viewer && !viewer.disposed) {
+      viewer.setInitialView(null);
+      viewer.resetCamera();
+    }
+    ui.notifications.info(game.i18n.localize("JOURNAL3D.Viewer.InitialViewCleared"));
   }
 
   #disposeViewer() {

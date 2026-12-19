@@ -1,3 +1,5 @@
+import { clearsInitialView, initialViewClearedBySrcChange } from "../core/page-rules.js";
+
 const { TypeDataModel } = foundry.abstract;
 const { FilePathField, NumberField, ObjectField, SchemaField, StringField } = foundry.data.fields;
 
@@ -49,5 +51,33 @@ export class ModelPageData extends TypeDataModel {
       background: new StringField({ required: true, nullable: false, blank: true, initial: "" }),
       lighting: new StringField({ required: true, nullable: false, blank: false, initial: "studio" }),
     };
+  }
+
+  /**
+   * Changing the model file clears the initial view in the same update (spec F1, decision 03-3).
+   * Runs on the client that requested the update, before the diff is computed, so the added
+   * `initialView: null` is saved together with the new `src`.
+   * @param {Record<string, any>} changes
+   * @param {object} options
+   * @param {any} user
+   */
+  async _preUpdate(changes, options, user) {
+    const allowed = await super._preUpdate(changes, options, user);
+    if (allowed === false) return false;
+    if (clearsInitialView(changes.system, this)) changes.system.initialView = null;
+  }
+
+  /**
+   * Tells the user who changed the file that the initial view was cleared. Other clients stay quiet.
+   * @param {Record<string, any>} changed
+   * @param {object} options
+   * @param {string} userId
+   */
+  _onUpdate(changed, options, userId) {
+    super._onUpdate(changed, options, userId);
+    if (userId !== game.user.id) return;
+    if (initialViewClearedBySrcChange(changed.system)) {
+      ui.notifications.info(game.i18n.localize("JOURNAL3D.Page.InitialViewClearedBySrc"));
+    }
   }
 }

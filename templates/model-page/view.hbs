@@ -13,6 +13,44 @@
   {{/if}}
 
   <div class="journal-page-content journal-3d-viewer-page-content">
-    <div class="journal-3d-viewer-stage journal-3d-viewer-page-stage"></div>
+    <div class="journal-3d-viewer-viewer">
+      <div class="journal-3d-viewer-stage journal-3d-viewer-page-stage"></div>
+      {{#if viewerTools}}
+        {{! Icon-only buttons, top-right, shown on hover or keyboard focus. Order: reset, save, clear. }}
+        <div class="journal-3d-viewer-tools">
+          <button
+            type="button"
+            class="journal-3d-viewer-tool"
+            data-action="journal3dResetView"
+            data-tooltip="{{localize 'JOURNAL3D.Viewer.ResetView'}}"
+            aria-label="{{localize 'JOURNAL3D.Viewer.ResetView'}}"
+          >
+            <i class="fa-solid fa-arrows-rotate" inert></i>
+          </button>
+          {{#if viewerTools.canEdit}}
+            <button
+              type="button"
+              class="journal-3d-viewer-tool"
+              data-action="journal3dSaveInitialView"
+              data-tooltip="{{localize 'JOURNAL3D.Viewer.SaveInitialView'}}"
+              aria-label="{{localize 'JOURNAL3D.Viewer.SaveInitialView'}}"
+            >
+              <i class="fa-solid fa-camera" inert></i>
+            </button>
+            {{#if viewerTools.hasInitialView}}
+              <button
+                type="button"
+                class="journal-3d-viewer-tool"
+                data-action="journal3dClearInitialView"
+                data-tooltip="{{localize 'JOURNAL3D.Viewer.ClearInitialView'}}"
+                aria-label="{{localize 'JOURNAL3D.Viewer.ClearInitialView'}}"
+              >
+                <i class="fa-solid fa-wand-magic-sparkles" inert></i>
+              </button>
+            {{/if}}
+          {{/if}}
+        </div>
+      {{/if}}
+    </div>
   </div>
 </div>

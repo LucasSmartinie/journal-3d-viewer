@@ -54,7 +54,7 @@ export class PrototypeCubeApp extends ApplicationV2 {
       new THREE.BoxGeometry(1, 1, 1),
       new THREE.MeshStandardMaterial({ color: 0xd6127e, roughness: 0.4, metalness: 0.1 }),
     );
-    this.viewer.setModel(cube, { autoFrame: true });
+    this.viewer.setModel(cube);
     const turntable = this.catalogs.modes.get("turntable");
     if (turntable) this.viewer.setMode(turntable, { speed: 45, allowDrag: true });
   }

@@ -17,7 +17,15 @@
       "Src": {
         "Label": "Arquivo do modelo",
         "Hint": "Prefira .glb: é um arquivo só. Um .gltf precisa dos arquivos .bin e das texturas na mesma pasta, e o upload do Foundry não aceita arquivos .bin."
-      }
+      },
+      "InitialViewClearedBySrc": "O arquivo do modelo mudou, então a vista inicial foi removida. A página agora usa o enquadramento automático."
+    },
+    "Viewer": {
+      "ResetView": "Resetar vista",
+      "SaveInitialView": "Salvar vista atual como inicial",
+      "ClearInitialView": "Voltar ao enquadramento automático",
+      "InitialViewSaved": "Vista inicial salva",
+      "InitialViewCleared": "Vista inicial removida"
     }
   }
 }
