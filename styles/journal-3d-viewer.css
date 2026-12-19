@@ -17,6 +17,12 @@
   touch-action: none;
 }
 
+/* A canvas whose WebGL context the browser dropped paints white with a broken-image icon; hide it so the status message
+   sits on the theme background. */
+.journal-3d-viewer-viewer[data-state="contextLost"] .journal-3d-viewer-stage > canvas {
+  visibility: hidden;
+}
+
 /* 3D model page (view mode, inside the journal): a 16:9 strip that follows the page width. */
 .journal-3d-viewer-page-stage {
   aspect-ratio: 16 / 9;

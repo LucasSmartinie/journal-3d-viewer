@@ -283,7 +283,8 @@ export class ModelViewer {
     this.renderer.domElement.removeEventListener?.("webglcontextlost", this.#handleContextLost);
     disposeObject3D(this.scene);
     this.renderer.dispose();
-    this.renderer.forceContextLoss?.();
+    // A context the browser already dropped is gone; forcing it again only makes three warn.
+    if (!this.contextLost) this.renderer.forceContextLoss?.();
     this.renderer.domElement.remove();
   }
 }

@@ -72,6 +72,21 @@ describe("ModelViewer: lost WebGL context", () => {
     expect(onContextLost).not.toHaveBeenCalled();
   });
 
+  it("does not force a context loss on dispose() when the browser already dropped the context", () => {
+    // Forcing it again makes three warn "WEBGL_lose_context extension not supported" (seen in Foundry on Recarregar).
+    const renderer = fakeRenderer();
+    const viewer = new ModelViewer(fakeContainer(), {
+      createRenderer: () => renderer,
+      onContextLost: vi.fn(),
+    });
+
+    renderer.domElement.fire("webglcontextlost");
+    viewer.dispose();
+
+    expect(renderer.forceContextLoss).not.toHaveBeenCalled();
+    expect(renderer.dispose).toHaveBeenCalledTimes(1);
+  });
+
   it("works without onContextLost", () => {
     const renderer = fakeRenderer();
     const viewer = new ModelViewer(fakeContainer(), { createRenderer: () => renderer });

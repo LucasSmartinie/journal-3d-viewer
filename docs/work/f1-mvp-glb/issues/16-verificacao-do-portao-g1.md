@@ -23,3 +23,11 @@ ticket para um agente pegar sozinho.
 - 2026-12-18 (review do ticket 14): numa janela de diário destacada (`detachWindow` do V14), o IntersectionObserver
   pode nunca ver a página como visível, e o viewer pode não ligar. Conferir isso na checagem manual; janela
   destacada (popout) é escopo do F2.
+- 2026-12-19: itens repetitivos testados no Chrome por uma sessão do Claude Code no Windows (cliente em inglês; as
+  chaves pt-BR foram conferidas no arquivo). Passaram: os quatro erros e o `.fbx`, a página sem arquivo, o limite de 7
+  (máximo 7 canvas medido a cada 50 ms), religar na mesma câmera, "Carregar aqui", editar outra página sem recarregar,
+  a perda do WebGL com "Recarregar", fechar o diário e o modo "uma página", e a API. Corrigido depois: com o contexto
+  perdido, o canvas aparecia branco atrás da mensagem (agora fica escondido) e o `dispose()` forçava de novo a perda,
+  o que gerava o aviso do three "WEBGL_lose_context extension not supported". No 3c o aviso de "Muitos modelos" caiu na
+  Fox 6, não na 8ª, porque o zoom foi simulado com CSS e a Fox 6 saiu da tela por um instante: é o comportamento
+  esperado do controle de vagas, que atende pela ordem em que as páginas aparecem.
