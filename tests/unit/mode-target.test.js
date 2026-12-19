@@ -43,7 +43,7 @@ function aimError(viewer) {
 }
 
 describe("display modes follow the viewer's target", () => {
-  it("a mode attached before the model loads sees the automatic framing target", () => {
+  it("hands modes the viewer's own target vector, which automatic framing moves in place", () => {
     /** @type {any} */
     let ctx = null;
     const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer });
@@ -52,7 +52,7 @@ describe("display modes follow the viewer's target", () => {
     viewer.setModel(offOriginMesh(), { autoFrame: true });
 
     expect(viewer.target.toArray()).toEqual([5, 3, -2]);
-    expect(ctx.target.toArray()).toEqual(viewer.target.toArray());
+    expect(ctx.target).toBe(viewer.target);
     viewer.dispose();
   });
 
