@@ -93,3 +93,35 @@ describe("ModelViewer: lost WebGL context", () => {
     viewer.dispose();
   });
 });
+
+describe("ModelViewer: render loop after a lost WebGL context", () => {
+  it("stops calling renderer.render once the browser drops the context", () => {
+    /** @type {Function[]} */
+    const frames = [];
+    vi.stubGlobal("requestAnimationFrame", (fn) => frames.push(fn));
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    const runFrame = (t) => {
+      const fn = frames.shift();
+      fn?.(t);
+    };
+    try {
+      const renderer = fakeRenderer();
+      const viewer = new ModelViewer(fakeContainer(), {
+        createRenderer: () => renderer,
+        onContextLost: vi.fn(),
+      });
+      runFrame(16);
+      expect(renderer.render).toHaveBeenCalledTimes(1); // the loop is reached in this setup
+
+      renderer.domElement.fire("webglcontextlost");
+      renderer.render.mockClear();
+      runFrame(32);
+      runFrame(48);
+
+      expect(renderer.render).not.toHaveBeenCalled();
+      viewer.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

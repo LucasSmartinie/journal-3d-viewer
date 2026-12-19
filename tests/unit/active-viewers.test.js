@@ -377,3 +377,46 @@ describe("active viewers: release", () => {
     expect(pool.activeCount).toBe(7);
   });
 });
+
+describe("active viewers: never more WebGL contexts than the limit", () => {
+  /** Viewers whose callbacks append to one shared log, to check the order across viewers. */
+  function loggedViewer(pool, key, log) {
+    const calls = {
+      onActivate: vi.fn(() => log.push(`activate:${key}`)),
+      onDeactivate: vi.fn(() => {
+        log.push(`deactivate:${key}`);
+        return null;
+      }),
+      onBlock: vi.fn(() => log.push(`block:${key}`)),
+    };
+    return { handle: pool.register(key, calls), ...calls };
+  }
+
+  it("turns the chosen viewer off before turning the 8th on", () => {
+    const pool = createActiveViewers();
+    const log = [];
+    const viewers = Array.from({ length: 7 }, (_, i) => loggedViewer(pool, `page-${i}`, log));
+    for (const v of viewers) v.handle.show();
+    viewers[3].handle.hide();
+    log.length = 0;
+
+    loggedViewer(pool, "page-8", log).handle.show();
+
+    expect(log).toEqual(["deactivate:page-3", "activate:page-8"]);
+  });
+
+  it('turns the oldest viewer off before "Carregar aqui" turns the 8th on', () => {
+    const pool = createActiveViewers();
+    const log = [];
+    const viewers = Array.from({ length: 7 }, (_, i) => loggedViewer(pool, `page-${i}`, log));
+    for (const v of viewers) v.handle.show();
+    const eighth = loggedViewer(pool, "page-8", log);
+    eighth.handle.show(); // blocked: all 7 visible
+    log.length = 0;
+
+    eighth.handle.loadHere();
+
+    expect(log.indexOf("deactivate:page-0")).toBeGreaterThanOrEqual(0);
+    expect(log.indexOf("deactivate:page-0")).toBeLessThan(log.indexOf("activate:page-8"));
+  });
+});
