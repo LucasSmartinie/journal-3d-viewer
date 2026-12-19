@@ -11,15 +11,15 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
 
 **Status:** in-progress
 
-- [ ] Regras puras com testes unitários: extensões aceitas e recusadas (maiúsculas, query e âncora na URL, sem
+- [x] Regras puras com testes unitários: extensões aceitas e recusadas (maiúsculas, query e âncora na URL, sem
       extensão), padrões do esquema, troca de `src` zera `initialView`, classificação de erro em não encontrado /
       bloqueado (CORS ou rede) / inválido, cada um com sua chave de tradução.
-- [ ] O modelo de dados recusa extensão inválida com mensagem traduzida e o campo volta ao valor anterior.
-- [ ] Qualquer caminho ou URL é aceito (pasta Data, S3, Forge, URL colada); nada é bloqueado por origem.
-- [ ] Página sem arquivo: aviso no lugar do **viewer**, segunda frase só para quem pode editar, nenhum contexto WebGL.
-- [ ] Estado "Carregando…" visível enquanto o arquivo baixa.
-- [ ] As três mensagens de erro aparecem no lugar certo, traduzidas, e o erro original vai para o console.
-- [ ] `npm run check` verde.
+- [x] O modelo de dados recusa extensão inválida com mensagem traduzida e o campo volta ao valor anterior.
+- [x] Qualquer caminho ou URL é aceito (pasta Data, S3, Forge, URL colada); nada é bloqueado por origem.
+- [x] Página sem arquivo: aviso no lugar do **viewer**, segunda frase só para quem pode editar, nenhum contexto WebGL.
+- [x] Estado "Carregando…" visível enquanto o arquivo baixa.
+- [x] As três mensagens de erro aparecem no lugar certo, traduzidas, e o erro original vai para o console.
+- [x] `npm run check` verde.
 - [ ] Checagem manual: extensão `.fbx` recusada; caminho inexistente; URL externa sem CORS; arquivo `.glb` corrompido;
       página nova sem arquivo.
 
@@ -31,3 +31,6 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
   only treat a `src` as loaded once it is (or set it so a retry after an error reloads).
 - Do review do ticket 11: enquanto o modelo ainda carrega, "Salvar vista atual como inicial" gravaria a câmera padrão
   ou a vista antiga. Com o estado "Carregando…", esconder ou desabilitar salvar até o modelo carregar.
+- 2026-12-18: implementado no branch `feat/f1-page-states` (testes `7499236`, implementação `9e11ac8`). O reviewer pediu
+  mudanças (padrões do esquema nas regras puras, trim do `src`, regra de extensão única, região viva fixa para o
+  status); corrigido em `1664bf4` (testes) e `389494a`. Re-review: APPROVE. Falta a checagem manual.
