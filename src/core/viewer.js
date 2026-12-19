@@ -167,7 +167,7 @@ export class ModelViewer {
       const centre = new THREE.Vector3(framed.target.x, framed.target.y, framed.target.z);
       const radius = box.getSize(new THREE.Vector3()).length() / 2;
       const { x, y, z } = this.initialView.position;
-      far = Math.max(far, (centre.distanceTo(new THREE.Vector3(x, y, z)) + radius) * 100);
+      far = Math.max(far, (centre.distanceTo(new THREE.Vector3(x, y, z)) + radius) * 2);
     }
     this.camera.near = near;
     this.camera.far = far;

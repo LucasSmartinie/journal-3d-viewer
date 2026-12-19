@@ -10,19 +10,27 @@ passam a começar nele, e a **local camera** de quem já está olhando não pula
 
 **Status:** in-progress
 
-- [ ] `ModelViewer`: sem **initial view** usa **automatic framing**; com **initial view**, o **automatic framing** não
+- [x] `ModelViewer`: sem **initial view** usa **automatic framing**; com **initial view**, o **automatic framing** não
       a sobrescreve ao carregar o modelo (teste unitário).
-- [ ] `ModelViewer`: trocar a **initial view** de um **viewer** aberto não move a **local camera**; o reset leva à
+- [x] `ModelViewer`: trocar a **initial view** de um **viewer** aberto não move a **local camera**; o reset leva à
       **initial view** ou, sem ela, ao **automatic framing** (teste unitário).
-- [ ] `ModelViewer`: expõe um retrato da **local camera** (posição, alvo, fov) e restaura um retrato (teste unitário).
-- [ ] Botões aparecem conforme a permissão: salvar/limpar só com a ficha editável (GM, Assistente, dono); compêndio
+- [x] `ModelViewer`: expõe um retrato da **local camera** (posição, alvo, fov) e restaura um retrato (teste unitário).
+- [x] Botões aparecem conforme a permissão: salvar/limpar só com a ficha editável (GM, Assistente, dono); compêndio
       trancado mostra só "Resetar vista"; "Voltar ao enquadramento automático" só quando existe **initial view**.
-- [ ] Salvar grava apenas `system.initialView` com o retrato da **local camera**, não move a câmera do GM e mostra
+- [x] Salvar grava apenas `system.initialView` com o retrato da **local camera**, não move a câmera do GM e mostra
       "Vista inicial salva". Remover grava `null`, leva a câmera do GM ao **automatic framing** e mostra "Vista
       inicial removida".
-- [ ] Quando a **initial view** muda, as fichas abertas atualizam a vista guardada sem mover a **local camera**.
-- [ ] Trocar `src` zera `initialView` na mesma atualização e notifica o GM.
-- [ ] Textos traduzidos em `en` e `pt-BR`; CSS com prefixo do módulo e variáveis do tema.
-- [ ] `npm run check` verde.
+- [x] Quando a **initial view** muda, as fichas abertas atualizam a vista guardada sem mover a **local camera**.
+- [x] Trocar `src` zera `initialView` na mesma atualização e notifica o GM.
+- [x] Textos traduzidos em `en` e `pt-BR`; CSS com prefixo do módulo e variáveis do tema.
+- [x] `npm run check` verde.
 - [ ] Checagem manual: o GM salva uma vista enquanto o jogador gira; a câmera do jogador não pula; o reset do jogador
       vai para a vista nova; um jogador dono de uma página salva a vista dela.
+
+## Comments
+
+- 2026-12-18: implementado no branch `feat/f1-initial-view` (testes `daee774`, implementação `3b7a853`, ajuste do
+  plano de corte com testes). Reviewer: APPROVE. Critérios de código marcados; falta a checagem manual. Incluir nela:
+  página com título oculto e diário rolado, para ver se o botão de editar do core cobre a barra de ícones.
+- Desvio de processo registrado pelo reviewer: o teste de `page-rules` entrou junto com a implementação. Nos tickets 13
+  e 14, testes novos sempre antes, pelo test-writer.

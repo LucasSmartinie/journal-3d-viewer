@@ -29,3 +29,5 @@ Foundry. Ver "De onde pode vir o arquivo" e "Estados, erros e desempenho" na [sp
   `src`, the previous model stays on screen and `#loadedSrc` is already set to the new `src` (it is updated before the
   loader lookup and before the load succeeds). Handle this here: clear the old model and show the error state, and
   only treat a `src` as loaded once it is (or set it so a retry after an error reloads).
+- Do review do ticket 11: enquanto o modelo ainda carrega, "Salvar vista atual como inicial" gravaria a câmera padrão
+  ou a vista antiga. Com o estado "Carregando…", esconder ou desabilitar salvar até o modelo carregar.

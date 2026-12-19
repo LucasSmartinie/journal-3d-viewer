@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { ModelViewer } from "../../src/core/viewer.js";
+import { DEFAULT_CAMERA } from "../../src/core/framing.js";
 
 // Runs in the node environment with no Foundry globals: if any of these methods needed
 // game/foundry/ui/Hooks they would throw here (golden rule 2, core is framework-free).
@@ -192,6 +193,27 @@ describe("ModelViewer initial view", () => {
     viewer.setLocalCamera(snapshot);
 
     expect(viewer.getLocalCamera()).toEqual(snapshot);
+    viewer.dispose();
+  });
+
+  it("keeps a model far from a saved initial view inside the far clip plane", () => {
+    const farView = { position: { x: 505, y: 3, z: -2 }, target: { x: 5, y: 3, z: -2 }, fov: 45 };
+    const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer, initialView: farView });
+    viewer.setModel(offOriginMesh());
+    const distanceToFarSide = 500 + Math.sqrt(3);
+    expect(viewer.camera.far).toBeGreaterThan(distanceToFarSide);
+    expect(viewer.camera.far).toBeLessThan(distanceToFarSide * 10);
+    viewer.dispose();
+  });
+
+  it("resets to the default camera when there is neither a model nor an initial view", () => {
+    const viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer });
+    viewer.camera.position.set(9, 9, 9);
+    viewer.resetCamera();
+    const { position, target, fov } = viewer.getLocalCamera();
+    expect(position).toEqual({ ...DEFAULT_CAMERA.position });
+    expect(target).toEqual({ ...DEFAULT_CAMERA.target });
+    expect(fov).toBe(DEFAULT_CAMERA.fov);
     viewer.dispose();
   });
 });
