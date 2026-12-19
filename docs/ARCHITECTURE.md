@@ -11,11 +11,11 @@ Journal page (server, synced)          Model files (Data folder)
         v
   ModelViewer (src/core/viewer.js)  -- camera state lives HERE only
         |                     |
-   loaders catalog       modes catalog          (src/catalogs.js)
-   gltf, obj             orbit, turntable
+   loaders catalog       modes catalog          lighting catalog   (src/catalogs.js)
+   gltf, obj             orbit, turntable       studio
    later: stl, draco     later: animation (v1.1), physics (v2.0)
-        ^                     ^
-        +--- public API: game.modules.get(id).api.loaders/modes.register()
+        ^                     ^                      ^
+        +--- public API: game.modules.get(id).api.loaders/modes/lighting.register()
 ```
 
 ## Contracts
@@ -54,6 +54,26 @@ Rules: a mode may move the camera and rotate `pivot`, never write documents. `ta
 vector and the viewer changes it in place (automatic framing, reset): use it directly (e.g.
 `controls.target = target`), never a copy taken at `attach()`. A mode must work if
 `detach()` is followed by another mode's `attach()` on the same viewer.
+
+### Lighting preset (`src/lighting/*.js`)
+
+```js
+/** @type {import("../core/viewer.js").LightingPreset} */
+export const myLighting = {
+  id: "museum", // unique; stored in the page's `lighting` field
+  apply({ scene, renderer }) {
+    // add lights and/or set scene.environment (e.g. PMREM from the renderer)
+    return {
+      dispose() {}, // remove every light and free every texture/render target apply() created
+    };
+  },
+};
+```
+
+Rules: the viewer calls `apply()` once at construction and the handle's `dispose()` once in `viewer.dispose()`.
+The core adds no lights of its own and never branches on a preset id; the sheet resolves `system.lighting`
+through the catalog and falls back to `studio` for unknown ids. A preset must not touch the model pivot or
+anything it did not add.
 
 ## Page data (F1; spec in docs/work/f1-mvp-glb/spec.md)
 

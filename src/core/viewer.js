@@ -24,9 +24,23 @@ import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
  */
 
 /**
+ * @typedef {object} LightingContext
+ * @property {THREE.Scene} scene The viewer's scene; the model hangs from a pivot group inside it.
+ * @property {THREE.WebGLRenderer} renderer The viewer's renderer (e.g. for a PMREM generator).
+ */
+
+/**
+ * @typedef {object} LightingPreset
+ * @property {string} id
+ * @property {(ctx: LightingContext) => { dispose: () => void }} apply Adds lights/environment to the
+ *   scene; the returned `dispose()` removes and frees everything `apply()` created.
+ */
+
+/**
  * @typedef {object} ViewerOptions
  * @property {(canvas?: HTMLCanvasElement) => THREE.WebGLRenderer} [createRenderer] Injected in tests.
  * @property {string} [background] CSS colour; omit for transparent.
+ * @property {LightingPreset} [lighting] Lighting plug-in; omitted = no lights (the host picks one).
  * @property {unknown} [initialView] Initial view saved on the page; null/omitted = automatic framing.
  */
 
@@ -63,7 +77,8 @@ export class ModelViewer {
     this.target = new THREE.Vector3();
     this.pivot = new THREE.Group();
     this.scene.add(this.pivot);
-    this.#addLights();
+    /** @type {{ dispose: () => void } | null} */
+    this.lighting = options.lighting?.apply({ scene: this.scene, renderer: this.renderer }) ?? null;
 
     this.timer = new THREE.Timer();
     /** @type {ModeInstance | null} */
@@ -75,13 +90,6 @@ export class ModelViewer {
     this.resetCamera();
     this.#observe();
     this.#loop();
-  }
-
-  #addLights() {
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
-    const key = new THREE.DirectionalLight(0xffffff, 1.5);
-    key.position.set(3, 5, 4);
-    this.scene.add(key);
   }
 
   #observe() {
@@ -250,6 +258,8 @@ export class ModelViewer {
     this.timer.dispose();
     this.resizeObserver?.disconnect();
     this.intersectionObserver?.disconnect();
+    this.lighting?.dispose();
+    this.lighting = null;
     disposeObject3D(this.scene);
     this.renderer.dispose();
     this.renderer.forceContextLoss?.();

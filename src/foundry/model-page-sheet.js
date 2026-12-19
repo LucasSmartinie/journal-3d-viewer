@@ -22,7 +22,7 @@ const STAGE_SELECTOR = `.${MODULE_ID}-page-stage`;
  */
 export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   /**
-   * Plug-in catalogs (loaders and modes), set once by src/foundry/index.js before any sheet renders.
+   * Plug-in catalogs (loaders, modes, lighting), set once by src/foundry/index.js before any sheet renders.
    * @type {ReturnType<typeof import("../catalogs.js").createCatalogs> | null}
    */
   static catalogs = null;
@@ -105,9 +105,13 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   /** @param {HTMLElement} stage */
   #createViewer(stage) {
     const system = this.document.system;
+    const presets = ModelPageSheet.catalogs?.lighting;
+    // Unknown ids (preset from a module that is no longer active) fall back to the default.
+    const lighting = presets?.get(system.lighting) ?? presets?.get("studio");
     this.#viewer = new ModelViewer(stage, {
       initialView: system.initialView ?? null,
       background: system.background || undefined,
+      lighting,
     });
     const modes = ModelPageSheet.catalogs?.modes;
     const mode = modes?.get(system.mode) ?? modes?.get("orbit");

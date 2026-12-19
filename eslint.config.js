@@ -4,7 +4,7 @@ import prettier from "eslint-config-prettier";
 
 // Messages are written for the agent that reads them: say what is wrong and how to fix it.
 const FOUNDRY_ONLY =
-  "Foundry globals are only allowed in src/foundry/. Keep the core/loaders/modes framework-free: " +
+  "Foundry globals are only allowed in src/foundry/. Keep the core and plug-ins framework-free: " +
   "pass what you need in as a parameter from src/foundry/, or move this code there.";
 
 const foundryGlobals = ["game", "foundry", "Hooks", "ui", "CONFIG", "canvas", "fromUuid"];
@@ -32,7 +32,13 @@ export default [
     },
   },
   {
-    files: ["src/core/**/*.js", "src/loaders/**/*.js", "src/modes/**/*.js", "src/catalogs.js"],
+    files: [
+      "src/core/**/*.js",
+      "src/loaders/**/*.js",
+      "src/modes/**/*.js",
+      "src/lighting/**/*.js",
+      "src/catalogs.js",
+    ],
     rules: {
       "no-restricted-globals": ["error", ...foundryGlobals.map((name) => ({ name, message: FOUNDRY_ONLY }))],
       "no-restricted-syntax": [

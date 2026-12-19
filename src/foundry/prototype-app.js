@@ -49,7 +49,9 @@ export class PrototypeCubeApp extends ApplicationV2 {
     if (this.viewer) return;
     const stage = this.element.querySelector(`.${MODULE_ID}-stage`);
     if (!stage) return;
-    this.viewer = new ModelViewer(/** @type {HTMLElement} */ (stage));
+    this.viewer = new ModelViewer(/** @type {HTMLElement} */ (stage), {
+      lighting: this.catalogs.lighting.get("studio"),
+    });
     const cube = new THREE.Mesh(
       new THREE.BoxGeometry(1, 1, 1),
       new THREE.MeshStandardMaterial({ color: 0xd6127e, roughness: 0.4, metalness: 0.1 }),

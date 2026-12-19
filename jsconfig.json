@@ -11,5 +11,11 @@
     "skipLibCheck": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": ["src/core/**/*.js", "src/loaders/**/*.js", "src/modes/**/*.js", "src/catalogs.js"]
+  "include": [
+    "src/core/**/*.js",
+    "src/loaders/**/*.js",
+    "src/modes/**/*.js",
+    "src/lighting/**/*.js",
+    "src/catalogs.js"
+  ]
 }

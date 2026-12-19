@@ -37,6 +37,7 @@ Hooks.once("ready", () => {
   module.api = {
     loaders: { register: catalogs.loaders.register, list: catalogs.loaders.list },
     modes: { register: catalogs.modes.register, list: catalogs.modes.list },
+    lighting: { register: catalogs.lighting.register, list: catalogs.lighting.list },
     /** G0 prototype. Run as a macro: game.modules.get("journal-3d-viewer").api.openPrototype() */
     openPrototype: () => new PrototypeCubeApp({ catalogs }).render({ force: true }),
   };
