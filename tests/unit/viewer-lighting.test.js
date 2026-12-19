@@ -69,11 +69,12 @@ describe("ModelViewer lighting", () => {
     expect(preset.handle.dispose).toHaveBeenCalledTimes(1);
   });
 
-  it("default construction (studio lighting, no lighting option) does not throw with the fake renderer", () => {
+  it("construction without a lighting option adds no lights and does not throw", () => {
     let viewer;
     expect(() => {
       viewer = new ModelViewer(fakeContainer(), { createRenderer: fakeRenderer });
     }).not.toThrow();
+    expect(lightsIn(viewer.scene)).toHaveLength(0);
     expect(() => viewer.dispose()).not.toThrow();
   });
 });

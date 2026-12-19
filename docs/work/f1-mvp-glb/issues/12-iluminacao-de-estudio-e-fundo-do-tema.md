@@ -10,10 +10,18 @@ iluminação" na [spec do F1](../spec.md).
 
 **Status:** in-progress
 
-- [ ] Com `lighting` = `studio` (padrão), o **viewer** usa o ambiente neutro e a luz principal suave; o ambiente é
+- [x] Com `lighting` = `studio` (padrão), o **viewer** usa o ambiente neutro e a luz principal suave; o ambiente é
       liberado no `dispose()`.
-- [ ] A luz é escolhida por preset (o core não ramifica por id de preset de forma que impeça novos presets depois).
-- [ ] Com `background` vazio (padrão), o canvas é transparente e o fundo do contêiner usa variável de tema.
-- [ ] Teste unitário com o renderizador falso: o preset padrão cria o ambiente e o `dispose()` o libera.
-- [ ] `npm run check` verde.
+- [x] A luz é escolhida por preset (o core não ramifica por id de preset de forma que impeça novos presets depois).
+- [x] Com `background` vazio (padrão), o canvas é transparente e o fundo do contêiner usa variável de tema.
+- [x] Teste unitário com o renderizador falso: o preset padrão cria o ambiente e o `dispose()` o libera.
+- [x] `npm run check` verde.
 - [ ] Checagem manual: um GLB metálico aparece com reflexos (não escuro); fundo correto nos temas claro e escuro.
+
+## Comments
+
+- 2026-12-18: implementado no branch `feat/f1-studio-lighting` (testes `304c84d`, implementação `85c6a9e`). Presets de
+  luz viraram plug-ins (`src/lighting`, catálogo `lighting`, regras de arquitetura ampliadas). Reviewer: APPROVE.
+  Depois do review, o fundo do contêiner passou a usar `--color-text-primary` com transparência, porque
+  `--color-cool-5` é uma cor fixa e não muda com o tema. Os testes de fundo só registram o comportamento, que já existia.
+  Falta a checagem manual.
