@@ -12,14 +12,22 @@ navegador descarregou o modelo 3D para liberar memória" com "Recarregar". Ver "
 
 **Status:** in-progress
 
-- [ ] Controle de **active viewers** num módulo puro, sem Foundry e sem WebGL, com testes unitários usando viewers
+- [x] Controle de **active viewers** num módulo puro, sem Foundry e sem WebGL, com testes unitários usando viewers
       falsos: limite de 7; desliga o há mais tempo fora da tela; recusa quando todos estão visíveis; "Carregar aqui"
       força o desligamento do mais antigo; guarda e devolve o retrato da **local camera** por página.
-- [ ] O **viewer** só é criado quando a página entra na área visível; antes disso não há contexto WebGL.
-- [ ] Um **viewer** desligado libera o contexto (`dispose()`) e religa na mesma **local camera** ao voltar.
-- [ ] Páginas que somem sem callback (mudança de permissão, filtro de busca) liberam a vaga.
-- [ ] Contexto perdido: mensagem traduzida com "Recarregar", que recria o **viewer**.
-- [ ] Nada disso grava em documento (regra de ouro 1).
-- [ ] `npm run check` verde.
+- [x] O **viewer** só é criado quando a página entra na área visível; antes disso não há contexto WebGL.
+- [x] Um **viewer** desligado libera o contexto (`dispose()`) e religa na mesma **local camera** ao voltar.
+- [x] Páginas que somem sem callback (mudança de permissão, filtro de busca) liberam a vaga.
+- [x] Contexto perdido: mensagem traduzida com "Recarregar", que recria o **viewer**.
+- [x] Nada disso grava em documento (regra de ouro 1).
+- [x] `npm run check` verde.
 - [ ] Checagem manual: diário com 8 páginas 3D em "mostrar todas as páginas"; no máximo 7 ativas; rolar e voltar
       mantém a câmera; "Carregar aqui" funciona.
+
+## Comments
+
+- 2026-12-18: implementado no branch `feat/f1-active-viewers` (testes `13bcb0c`, implementação `5e13889`). O reviewer
+  pediu mudanças (vaga liberada à toa durante o re-render do diário, loop após perda de contexto, foco, ARCHITECTURE);
+  corrigido em `866a5af` (testes) e `d149c12`. Re-review: APPROVE. A câmera local fica guardada por página até recarregar
+  o Foundry, também ao fechar e reabrir o diário (decisão 07). Falta a checagem manual; incluir nela: editar outra página
+  com 7 viewers ativos (nenhum recarrega) e fechar o diário (vagas liberadas).
