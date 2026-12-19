@@ -75,7 +75,8 @@ export function textureCandidates(url) {
 /**
  * The first texture candidate that exists. `exists` answers true, false or null (unknown, e.g. a HEAD
  * blocked by CORS or the network): on unknown the normalized original URL is kept, since nothing better
- * can be proven.
+ * can be proven, unless an earlier candidate was already refused (404): then the unknown candidate is
+ * the better guess.
  *
  * @param {string} url
  * @param {(url: string) => Promise<boolean | null>} exists
@@ -83,10 +84,14 @@ export function textureCandidates(url) {
  */
 export async function resolveTextureUrl(url, exists) {
   const candidates = textureCandidates(url);
+  let refused = false;
   for (const candidate of candidates) {
     const found = await exists(candidate);
     if (found === true) return candidate;
-    if (found == null) return candidates[0];
+    // Unknown (CORS, network): keep the original unless the server already said it is gone; then
+    // this unverified candidate is the better guess.
+    if (found == null) return refused ? candidate : candidates[0];
+    refused = true;
   }
   return null;
 }
@@ -149,7 +154,7 @@ async function prepareMaterials(mtlText, mtlUrl, warnings) {
   const mtlLoader = new MTLLoader(manager);
   const materials = mtlLoader.parse(mtlText, folderOf(mtlUrl));
 
-  /** @type {{ info: Record<string, any>, key: string, url: string }[]} */
+  /** @type {{ info: Record<string, any>, key: string, raw: string, url: string }[]} */
   const maps = [];
   for (const info of Object.values(materials.materialsInfo)) {
     for (const key of TEXTURE_KEYS) {
@@ -157,7 +162,8 @@ async function prepareMaterials(mtlText, mtlUrl, warnings) {
       if (typeof value !== "string" || !value) continue;
       const path = materials.getTextureParams(value, {}).url;
       if (!path) continue;
-      maps.push({ info, key, url: joinTextureUrl(materials.baseUrl, path).normalize("NFC") });
+      const raw = joinTextureUrl(materials.baseUrl, path);
+      maps.push({ info, key, raw, url: raw.normalize("NFC") });
     }
   }
 
@@ -172,13 +178,15 @@ async function prepareMaterials(mtlText, mtlUrl, warnings) {
 
   /** @type {Set<string>} */
   const missing = new Set();
-  for (const { info, key, url } of maps) {
+  for (const { info, key, raw, url } of maps) {
     const target = resolved.get(url);
     if (target == null) {
       // MTLLoader never requests a map that is not in the material info.
       delete info[key];
       missing.add(url);
-    } else if (target !== url) {
+    } else if (target !== raw) {
+      // MTLLoader asks for the URL as written in the .mtl (maybe NFD, e.g. from macOS): map that one.
+      redirects.set(raw, target);
       redirects.set(url, target);
     }
   }

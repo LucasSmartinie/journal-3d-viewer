@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ImageLoader } from "three";
 import {
   findMtllib,
   objLoader,
@@ -174,11 +175,19 @@ describe("resolveTextureUrl", () => {
     );
     const exists = async (/** @type {string} */ u) =>
       u === `${BASE}Barrel Diffuse.webp` ? null : u === `${BASE}barrel-diffuse.webp`;
-    expect(await resolveTextureUrl(url, exists)).toBe(url);
+    // The original already answered 404, so the unverified .webp is the better guess (F2 review).
+    expect(await resolveTextureUrl(url, exists)).toBe(`${BASE}Barrel Diffuse.webp`);
   });
 
   it("returns null when no candidate exists", async () => {
     expect(await resolveTextureUrl(url, async () => false)).toBeNull();
+  });
+
+  it("does not fall back to an original the server already refused when a later candidate is unknown", async () => {
+    const url = `${BASE}Barrel Diffuse.png`;
+    const answers = [false, null];
+    const exists = vi.fn(async () => (answers.length ? answers.shift() : false));
+    expect(await resolveTextureUrl(url, exists)).toBe(`${BASE}Barrel Diffuse.webp`);
   });
 });
 
@@ -233,5 +242,25 @@ describe("objLoader.load", () => {
     expect(firstMaterial(meshesOf(result.object)[0]).map).toBeNull();
     // The .webp fallback (Media Optimizer) was tried before giving up.
     expect(calls.map((c) => c.url)).toContain(`${BASE}tex.webp`);
+  });
+
+  it("loads a texture from the fallback the server has (renamed to .webp), not from the original name", async () => {
+    stubFetch({
+      [`${BASE}cube.obj`]: cubeObj({ mtllib: "cube.mtl", usemtl: "wood" }),
+      [`${BASE}cube.mtl`]: "newmtl wood\nKd 1 1 1\nmap_Kd tex.png\n",
+      [`${BASE}tex.webp`]: "image bytes",
+    });
+    /** @type {string[]} */
+    const requested = [];
+    vi.spyOn(ImageLoader.prototype, "load").mockImplementation(function (url) {
+      requested.push(this.manager.resolveURL(url));
+      return /** @type {any} */ ({});
+    });
+
+    const result = await objLoader.load(`${BASE}cube.obj`, {});
+
+    expect(requested).toEqual([`${BASE}tex.webp`]);
+    expect(result.warnings).toEqual([]);
+    expect(firstMaterial(meshesOf(result.object)[0]).map).not.toBeNull();
   });
 });
