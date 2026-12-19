@@ -27,7 +27,18 @@
         "Label": "Órbita"
       },
       "Turntable": {
-        "Label": "Turntable"
+        "Label": "Turntable",
+        "Speed": "Velocidade (graus por segundo)",
+        "Direction": "Sentido",
+        "DirectionCcw": "Anti-horário",
+        "DirectionCw": "Horário",
+        "Axis": "Eixo do giro",
+        "AxisHint": "Use Z para modelos exportados deitados (Z para cima).",
+        "AxisY": "Vertical (Y)",
+        "AxisX": "X",
+        "AxisZ": "Z",
+        "AllowDrag": "Jogadores podem arrastar",
+        "AllowDragHint": "Arrastar gira a vista e pausa o giro, que volta ao soltar. A roda sempre dá zoom."
       }
     },
     "Viewer": {

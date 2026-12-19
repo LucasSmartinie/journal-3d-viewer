@@ -27,7 +27,18 @@
         "Label": "Orbit"
       },
       "Turntable": {
-        "Label": "Turntable"
+        "Label": "Turntable",
+        "Speed": "Speed (degrees per second)",
+        "Direction": "Direction",
+        "DirectionCcw": "Counter-clockwise",
+        "DirectionCw": "Clockwise",
+        "Axis": "Spin axis",
+        "AxisHint": "Use Z for models exported lying down (Z up).",
+        "AxisY": "Vertical (Y)",
+        "AxisX": "X",
+        "AxisZ": "Z",
+        "AllowDrag": "Players can drag",
+        "AllowDragHint": "Dragging rotates the view and pauses the spin; it resumes when released. The wheel always zooms."
       }
     },
     "Viewer": {
