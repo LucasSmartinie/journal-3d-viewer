@@ -7,7 +7,7 @@ faltarem, o módulo tenta `.webp` e o nome normalizado e, se não achar, tira o 
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] `src` aceita `.glb`, `.gltf`, `.obj`; `mtl` aceita vazio ou `.mtl`; mensagens e dica do tipo atualizadas.
 - [ ] Campo `mtl` só aparece para `.obj`, com a dica de texturas/Media Optimizer.

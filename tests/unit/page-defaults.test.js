@@ -73,9 +73,9 @@ describe("validateModelSrc trims", () => {
 });
 
 describe("isAcceptedModelPath agrees with the registry", () => {
-  it("matches the registry's extension rule for .glb/.gltf", () => {
-    for (const path of ["a.GLB", "dir/a.gltf?x=1#y", "a.obj", "a.glb.txt", "https://x.io/m/a.glb"]) {
-      expect(isAcceptedModelPath(path), path).toBe(["glb", "gltf"].includes(extensionOf(path)));
+  it("matches the registry's extension rule for .glb/.gltf/.obj", () => {
+    for (const path of ["a.GLB", "dir/a.gltf?x=1#y", "a.obj", "a.fbx", "a.glb.txt", "https://x.io/m/a.glb"]) {
+      expect(isAcceptedModelPath(path), path).toBe(["glb", "gltf", "obj"].includes(extensionOf(path)));
     }
   });
 });

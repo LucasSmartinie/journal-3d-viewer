@@ -22,10 +22,10 @@ describe("i18n", () => {
 
   it("has a New Page hint for the 3D model page type in both languages", () => {
     expect(en.TYPES?.HINTS?.JournalEntryPage?.[TYPE]).toBe(
-      "Shows a .glb or .gltf model that each player rotates on their own screen.",
+      "Shows a .glb, .gltf or .obj model that each player rotates on their own screen.",
     );
     expect(ptBR.TYPES?.HINTS?.JournalEntryPage?.[TYPE]).toBe(
-      "Mostra um modelo .glb ou .gltf que cada jogador gira na própria tela.",
+      "Mostra um modelo .glb, .gltf ou .obj que cada jogador gira na própria tela.",
     );
   });
 
@@ -67,5 +67,25 @@ describe("i18n", () => {
 
   it("en and pt-BR have exactly the same keys", () => {
     expect(keyPaths(ptBR).sort()).toEqual(keyPaths(en).sort());
+  });
+
+  it("has the mtl field (label, hint, invalid) and the partial load warnings in both languages (F2 ticket 10)", () => {
+    const lookup = (obj, path) => path.split(".").reduce((node, key) => node?.[key], obj);
+    const keys = [
+      "JOURNAL3D.Page.Mtl.Label",
+      "JOURNAL3D.Page.Mtl.Hint",
+      "JOURNAL3D.Page.Mtl.Invalid",
+      "JOURNAL3D.Viewer.Warning.MaterialsMissing",
+      "JOURNAL3D.Viewer.Warning.TexturesMissing",
+    ];
+    for (const key of keys) {
+      for (const [lang, data] of [
+        ["en", en],
+        ["pt-BR", ptBR],
+      ]) {
+        const value = lookup(data, key);
+        expect(typeof value === "string" && value.trim().length > 0, `${key} in ${lang}`).toBe(true);
+      }
+    }
   });
 });

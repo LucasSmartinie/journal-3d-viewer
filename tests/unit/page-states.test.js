@@ -49,11 +49,17 @@ describe("isAcceptedModelPath", () => {
   });
 
   it("rejects other extensions, no extension and a fake .glb", () => {
-    expect(isAcceptedModelPath("models/ship.obj")).toBe(false);
     expect(isAcceptedModelPath("models/ship.fbx")).toBe(false);
     expect(isAcceptedModelPath("models/ship")).toBe(false);
     expect(isAcceptedModelPath("models/ship.glb.txt")).toBe(false);
-    expect(isAcceptedModelPath("https://example.org/ship.obj?file=ship.glb")).toBe(false);
+    expect(isAcceptedModelPath("https://example.org/ship.fbx?file=ship.glb")).toBe(false);
+  });
+
+  // F2 decision 03 changed the F1 rule: .obj is now an accepted model file.
+  it("accepts .obj paths (F2)", () => {
+    expect(isAcceptedModelPath("models/ship.obj")).toBe(true);
+    expect(isAcceptedModelPath("a/b.OBJ?x=1")).toBe(true);
+    expect(isAcceptedModelPath("https://example.org/ship.obj?file=ship.glb")).toBe(true);
   });
 
   it("rejects an empty or absent path", () => {
@@ -77,7 +83,6 @@ describe("validateModelSrc", () => {
 
   it("returns the translation key for a rejected extension", () => {
     expect(validateModelSrc("models/ship.fbx")).toBe("JOURNAL3D.Page.Src.Invalid");
-    expect(validateModelSrc("models/ship.obj")).toBe("JOURNAL3D.Page.Src.Invalid");
     expect(validateModelSrc("models/ship")).toBe("JOURNAL3D.Page.Src.Invalid");
   });
 });
