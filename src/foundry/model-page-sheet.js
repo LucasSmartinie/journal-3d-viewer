@@ -6,6 +6,7 @@ import {
   validateModelSrc,
 } from "../core/page-rules.js";
 import { ModelViewer } from "../core/viewer.js";
+import { activeViewers } from "./active-viewers.js";
 import { MODULE_ID } from "./constants.js";
 
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
@@ -15,6 +16,13 @@ const STAGE_SELECTOR = `.${MODULE_ID}-page-stage`;
 const VIEWER_SELECTOR = `.${MODULE_ID}-viewer`;
 const STATUS_CLASS = `${MODULE_ID}-status`;
 const STATUS_BODY_CLASS = `${MODULE_ID}-status-body`;
+const STATUS_ACTION_CLASS = `${MODULE_ID}-status-action`;
+
+/**
+ * What a page keeps in the active viewers pool when its viewer turns off: the local camera and the
+ * file it was looking at, so a camera framed for an old file is never applied to a new one.
+ * @typedef {{ src: string, camera: import("../core/framing.js").CameraState }} CameraSnapshot
+ */
 
 /**
  * Sheet of a 3D model page.
@@ -25,7 +33,11 @@ const STATUS_BODY_CLASS = `${MODULE_ID}-status-body`;
  * The class name is part of the sheet registration id (`journal-3d-viewer.ModelPageSheet`), so it must
  * never change; the Vite build keeps class names for that reason.
  *
- * Golden rule 1: the viewer's camera lives only in this instance's memory. The one document write is
+ * Only the view instance has a viewer, and only while it holds a slot in the client's active viewers
+ * pool: it turns on when the viewer area becomes visible and off (neutral background) when the pool
+ * needs the slot for another page; turning on again restores the local camera from the pool.
+ *
+ * Golden rule 1: the viewer's camera lives only in this browser's memory. The one document write is
  * the explicit "save current view as initial" button (and its "clear" counterpart), which stores
  * `system.initialView` for users who can edit the page.
  */
@@ -44,6 +56,8 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       journal3dResetView: ModelPageSheet.#onResetView,
       journal3dSaveInitialView: ModelPageSheet.#onSaveInitialView,
       journal3dClearInitialView: ModelPageSheet.#onClearInitialView,
+      journal3dLoadHere: ModelPageSheet.#onLoadHere,
+      journal3dReload: ModelPageSheet.#onReload,
     },
   };
 
@@ -79,6 +93,25 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
 
   /** Increases on every load request, so a slow load for an old `src` is discarded. */
   #loadToken = 0;
+
+  /**
+   * This page's slot in the active viewers pool; null (or released) while the page has no file, its
+   * file failed, or the sheet is closed.
+   * @type {import("../core/active-viewers.js").ActiveViewerHandle | null}
+   */
+  #slot = null;
+
+  /** Reports when the viewer area enters or leaves the visible area of the journal. */
+  #visibility = /** @type {IntersectionObserver | null} */ (null);
+
+  /** Element `#visibility` watches (replaced on every render). */
+  #observed = /** @type {Element | null} */ (null);
+
+  /** The browser dropped this viewer's WebGL context; the viewer is kept only to read its camera. */
+  #contextLost = false;
+
+  /** Local camera to put back once the model being loaded is shown (viewer turned on again). */
+  #restoreCamera = /** @type {import("../core/framing.js").CameraState | null} */ (null);
 
   /**
    * `fields.system` is a TypeDataField without sub-fields, so the template gets the sub-type schema
@@ -123,12 +156,13 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     if (!stage) return;
     const src = this.document.system?.src ?? "";
     if (this.#failure && this.#failure.src !== src) this.#failure = null;
-    // No file, or a file that failed: no WebGL context at all, just the message.
+    // No file, or a file that failed: no WebGL context and no slot at all, just the message.
     if (!src || this.#failure) {
-      this.#disposeViewer();
+      this.#releaseSlot();
       this.#renderStatus();
       return;
     }
+    const slot = this.#ensureSlot();
     // A new file gets a fresh viewer, so the previous model never stays on screen under the new one.
     if (this.#viewer && src !== this.#loadedSrc && src !== this.#loadingSrc) this.#disposeViewer();
     // The journal re-renders every shown page on any update. Keep the same viewer and only move its
@@ -139,9 +173,108 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     if (this.#viewer) {
       this.#viewer.mount(/** @type {HTMLElement} */ (stage));
       this.#viewer.setInitialView(this.document.system.initialView ?? null);
-    } else this.#createViewer(/** @type {HTMLElement} */ (stage));
-    if (src !== this.#loadedSrc && src !== this.#loadingSrc) this.#loadModel(src);
+    } else if (slot.state === "active") this.#startViewer(/** @type {HTMLElement} */ (stage), null);
+    // Not active yet: the viewer is created when the pool gives this page a slot (see #onActivate).
+    const area = this.element.querySelector(VIEWER_SELECTOR);
+    // The model may have failed synchronously (no loader), which already released the slot.
+    if (area && this.#slot) this.#observeVisibility(area);
     this.#renderStatus();
+  }
+
+  /**
+   * Registers this page in the active viewers pool, again if the pool released it because its element
+   * left the document (the journal rebuilds page elements on every render).
+   * @returns {import("../core/active-viewers.js").ActiveViewerHandle}
+   */
+  #ensureSlot() {
+    if (this.#slot && this.#slot.state !== "released") return this.#slot;
+    this.#slot = activeViewers.register(this.document.uuid, {
+      onActivate: (snapshot) => this.#onActivate(snapshot),
+      onDeactivate: () => this.#onDeactivate(),
+      onBlock: () => this.#renderStatus(),
+      isConnected: () => !!this.element?.isConnected,
+    });
+    return this.#slot;
+  }
+
+  /**
+   * The pool gave this page a slot: create the viewer and load the model, on the local camera the
+   * user left it on when it was turned off (same file only).
+   * @param {CameraSnapshot | null} snapshot
+   */
+  #onActivate(snapshot) {
+    const stage = this.element?.querySelector(STAGE_SELECTOR);
+    const src = this.document.system?.src ?? "";
+    if (!stage || !src || this.#failure) return;
+    this.#disposeViewer();
+    this.#startViewer(/** @type {HTMLElement} */ (stage), snapshot?.src === src ? snapshot.camera : null);
+    this.#renderStatus();
+  }
+
+  /**
+   * The pool needs the slot (or the page closed): free the WebGL context and hand back the local
+   * camera, kept in the pool's memory only. The stage keeps its neutral background.
+   * @returns {CameraSnapshot | null}
+   */
+  #onDeactivate() {
+    const snapshot = this.#cameraSnapshot();
+    this.#disposeViewer();
+    this.#renderStatus();
+    return snapshot;
+  }
+
+  /** @returns {CameraSnapshot | null} */
+  #cameraSnapshot() {
+    if (this.#viewer && this.#loadedSrc) {
+      return { src: this.#loadedSrc, camera: this.#viewer.getLocalCamera() };
+    }
+    // Turned off again before the model arrived: keep the camera it was going to restore.
+    if (this.#restoreCamera && this.#loadingSrc)
+      return { src: this.#loadingSrc, camera: this.#restoreCamera };
+    return null;
+  }
+
+  /**
+   * Watches the viewer area so the page asks for a slot only while it is visible. Separate from the
+   * viewer's own IntersectionObserver, which only pauses rendering of an existing viewer: this one
+   * decides whether a viewer (and its WebGL context) exists at all.
+   * @param {Element} area
+   */
+  #observeVisibility(area) {
+    if (this.#observed === area) return;
+    const IO = globalThis.IntersectionObserver;
+    if (!IO) {
+      this.#slot?.show();
+      return;
+    }
+    this.#visibility ??= new IO((entries) => this.#onVisibility(entries));
+    if (this.#observed) this.#visibility.unobserve(this.#observed);
+    this.#observed = area;
+    this.#visibility.observe(area);
+  }
+
+  /** @param {IntersectionObserverEntry[]} entries */
+  #onVisibility(entries) {
+    const entry = entries.filter((e) => e.target === this.#observed).at(-1);
+    if (!entry) return;
+    if (!this.document.system?.src || this.#failure) return;
+    const slot = this.#ensureSlot();
+    const before = slot.state;
+    if (entry.isIntersecting) slot.show();
+    else slot.hide();
+    // Leaving the screen while waiting drops the "too many" message; announce only real changes.
+    if (slot.state !== before) this.#renderStatus();
+  }
+
+  /** Gives the slot back to the pool (golden rule 4) and stops watching the viewer area. */
+  #releaseSlot() {
+    this.#visibility?.disconnect();
+    this.#visibility = null;
+    this.#observed = null;
+    const slot = this.#slot;
+    this.#slot = null;
+    slot?.release();
+    this.#disposeViewer();
   }
 
   /**
@@ -156,10 +289,15 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       src,
       loading: !!src && src === this.#loadingSrc,
       error: this.#failure?.kind,
+      blocked: this.#slot?.state === "blocked",
+      contextLost: this.#contextLost,
     });
     /** @type {HTMLElement} */ (container).dataset.state = state;
     const save = container.querySelector('[data-action="journal3dSaveInitialView"]');
-    if (save) /** @type {HTMLButtonElement} */ (save).disabled = state !== "ready";
+    if (save) {
+      /** @type {HTMLButtonElement} */ (save).disabled =
+        state !== "ready" || !this.#viewer || !this.#loadedSrc;
+    }
 
     // The live region lives in the template; only its content and data-state change, so screen
     // readers announce the new message (a region added together with its text is often skipped).
@@ -177,6 +315,8 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     icon.inert = true;
     /** @type {string[]} */
     const lines = [];
+    /** @type {{ action: string, label: string } | null} */
+    let button = null;
     if (state === "empty") {
       icon.className = "fa-solid fa-cube";
       lines.push(game.i18n.localize("JOURNAL3D.Viewer.Empty"));
@@ -184,6 +324,15 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     } else if (state === "loading") {
       icon.className = "fa-solid fa-spinner fa-spin";
       lines.push(game.i18n.localize("JOURNAL3D.Viewer.Loading"));
+    } else if (state === "blocked") {
+      icon.className = "fa-solid fa-layer-group";
+      lines.push(game.i18n.localize("JOURNAL3D.Viewer.TooMany"));
+      button = { action: "journal3dLoadHere", label: game.i18n.localize("JOURNAL3D.Viewer.LoadHere") };
+    } else if (state === "contextLost") {
+      icon.className = "fa-solid fa-triangle-exclamation";
+      body.setAttribute("role", "alert");
+      lines.push(game.i18n.localize("JOURNAL3D.Viewer.ContextLost"));
+      button = { action: "journal3dReload", label: game.i18n.localize("JOURNAL3D.Viewer.Reload") };
     } else {
       icon.className = "fa-solid fa-triangle-exclamation";
       // The error interrupts: it goes in an alert inside the polite status region.
@@ -196,23 +345,44 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       p.textContent = text;
       body.append(p);
     }
+    if (button) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.classList.add(STATUS_ACTION_CLASS);
+      el.dataset.action = button.action;
+      el.textContent = button.label;
+      body.append(el);
+    }
     status.replaceChildren(body);
   }
 
-  /** @param {HTMLElement} stage */
-  #createViewer(stage) {
+  /**
+   * Creates the viewer and loads the page's model. Only while this page holds an active slot.
+   * @param {HTMLElement} stage
+   * @param {import("../core/framing.js").CameraState | null} camera Local camera to restore once loaded.
+   */
+  #startViewer(stage, camera) {
     const system = this.document.system;
     const presets = ModelPageSheet.catalogs?.lighting;
     // Unknown ids (preset from a module that is no longer active) fall back to the default.
     const lighting = presets?.get(system.lighting) ?? presets?.get("studio");
-    this.#viewer = new ModelViewer(stage, {
+    const viewer = new ModelViewer(stage, {
       initialView: system.initialView ?? null,
       background: system.background || undefined,
       lighting,
+      onContextLost: () => {
+        if (viewer !== this.#viewer) return;
+        this.#contextLost = true;
+        this.#renderStatus();
+      },
     });
+    this.#viewer = viewer;
+    this.#contextLost = false;
+    this.#restoreCamera = camera;
     const modes = ModelPageSheet.catalogs?.modes;
     const mode = modes?.get(system.mode) ?? modes?.get("orbit");
-    if (mode) this.#viewer.setMode(mode, { ...system.modeOptions });
+    if (mode) viewer.setMode(mode, { ...system.modeOptions });
+    if (system.src) this.#loadModel(system.src);
   }
 
   /** @param {string} src */
@@ -234,6 +404,9 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
         return;
       }
       viewer.setModel(object);
+      // Turned on again: back to where this user left the camera (setModel may have reframed it).
+      if (this.#restoreCamera) viewer.setLocalCamera(this.#restoreCamera);
+      this.#restoreCamera = null;
       this.#loadingSrc = "";
       this.#loadedSrc = src;
       this.#renderStatus();
@@ -251,8 +424,8 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
    */
   #onLoadFailed(src, error) {
     console.error(`${MODULE_ID} | Could not load "${src}"`, error);
-    this.#disposeViewer();
     this.#failure = { src, kind: classifyLoadError(error) };
+    this.#releaseSlot();
     this.#renderStatus();
   }
 
@@ -294,24 +467,54 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     ui.notifications.info(game.i18n.localize("JOURNAL3D.Viewer.InitialViewCleared"));
   }
 
+  /**
+   * "Carregar aqui": take a slot even if every active viewer is visible; the pool turns off the
+   * oldest one.
+   * @this {ModelPageSheet}
+   */
+  static #onLoadHere() {
+    if (!this.isView || !this.document.system?.src || this.#failure) return;
+    this.#ensureSlot().loadHere();
+    this.#renderStatus();
+  }
+
+  /**
+   * "Recarregar" after the browser dropped the WebGL context: a new viewer in the same slot, on the
+   * same local camera.
+   * @this {ModelPageSheet}
+   */
+  static #onReload() {
+    const stage = this.element?.querySelector(STAGE_SELECTOR);
+    if (!stage || this.#slot?.state !== "active") return;
+    const snapshot = this.#cameraSnapshot();
+    const src = this.document.system?.src ?? "";
+    this.#disposeViewer();
+    if (src && !this.#failure) {
+      this.#startViewer(/** @type {HTMLElement} */ (stage), snapshot?.src === src ? snapshot.camera : null);
+    }
+    this.#renderStatus();
+  }
+
   #disposeViewer() {
     this.#loadToken++;
     this.#viewer?.dispose();
     this.#viewer = null;
     this.#loadedSrc = "";
     this.#loadingSrc = "";
+    this.#contextLost = false;
+    this.#restoreCamera = null;
   }
 
   /** The journal hid this page (other page in single-page mode) without closing the sheet. */
   _onCloseView() {
-    this.#disposeViewer();
+    this.#releaseSlot();
     this.#failure = null;
     super._onCloseView();
   }
 
   /** @param {...any} args */
   _onClose(...args) {
-    this.#disposeViewer();
+    this.#releaseSlot();
     this.#failure = null;
     super._onClose(...args);
   }

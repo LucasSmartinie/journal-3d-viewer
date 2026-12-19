@@ -42,6 +42,8 @@ import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
  * @property {string} [background] CSS colour; omit for transparent.
  * @property {LightingPreset} [lighting] Lighting plug-in; omitted = no lights (the host picks one).
  * @property {unknown} [initialView] Initial view saved on the page; null/omitted = automatic framing.
+ * @property {() => void} [onContextLost] Called when the browser drops the WebGL context (not when
+ *   `dispose()` frees it). The viewer stays readable (`getLocalCamera()`), so the host can recreate it.
  */
 
 /** @typedef {import("./framing.js").CameraState} CameraState */
@@ -85,12 +87,25 @@ export class ModelViewer {
     this.mode = null;
     this.visible = true;
     this.disposed = false;
+    /** True once the browser dropped the WebGL context; nothing renders after that. */
+    this.contextLost = false;
     this.frame = 0;
+
+    this.onContextLost = options.onContextLost ?? null;
+    this.renderer.domElement.addEventListener?.("webglcontextlost", this.#handleContextLost);
 
     this.resetCamera();
     this.#observe();
     this.#loop();
   }
+
+  /** Browsers drop the oldest WebGL contexts when too many are open, or to free GPU memory. */
+  #handleContextLost = () => {
+    // dispose() forces a context loss on purpose; that one is not reported.
+    if (this.disposed || this.contextLost) return;
+    this.contextLost = true;
+    this.onContextLost?.();
+  };
 
   #observe() {
     const RO = globalThis.ResizeObserver;
@@ -260,6 +275,8 @@ export class ModelViewer {
     this.intersectionObserver?.disconnect();
     this.lighting?.dispose();
     this.lighting = null;
+    this.onContextLost = null;
+    this.renderer.domElement.removeEventListener?.("webglcontextlost", this.#handleContextLost);
     disposeObject3D(this.scene);
     this.renderer.dispose();
     this.renderer.forceContextLoss?.();

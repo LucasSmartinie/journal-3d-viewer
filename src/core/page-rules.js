@@ -82,18 +82,22 @@ export function validateModelSrc(src) {
   return isAcceptedModelPath(value) ? null : "JOURNAL3D.Page.Src.Invalid";
 }
 
-/** @typedef {"empty" | "loading" | "error" | "ready"} PageViewState */
+/** @typedef {"empty" | "loading" | "error" | "blocked" | "contextLost" | "ready"} PageViewState */
 
 /**
  * What the viewer area of a page shows. Without a file nothing else matters and no WebGL is created.
+ * `blocked`: the page waits for an active viewer slot ("Carregar aqui"). `contextLost`: the browser
+ * dropped the WebGL context ("Recarregar").
  *
- * @param {{ src?: unknown, loading?: boolean, error?: unknown }} state
+ * @param {{ src?: unknown, loading?: boolean, error?: unknown, blocked?: boolean, contextLost?: boolean }} state
  * @returns {PageViewState}
  */
-export function pageViewState({ src, loading, error } = {}) {
+export function pageViewState({ src, loading, error, blocked, contextLost } = {}) {
   if (!src) return "empty";
-  if (loading) return "loading";
   if (error) return "error";
+  if (blocked) return "blocked";
+  if (contextLost) return "contextLost";
+  if (loading) return "loading";
   return "ready";
 }
 

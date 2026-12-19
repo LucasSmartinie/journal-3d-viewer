@@ -30,6 +30,10 @@
       "Empty": "Nenhum modelo escolhido",
       "EmptyHint": "Edite a página para escolher um arquivo .glb",
       "Loading": "Carregando…",
+      "TooMany": "Muitos modelos 3D abertos",
+      "LoadHere": "Carregar aqui",
+      "ContextLost": "O navegador descarregou o modelo 3D para liberar memória",
+      "Reload": "Recarregar",
       "Error": {
         "NotFound": "Arquivo não encontrado. Confira o caminho ou envie o arquivo de novo.",
         "Blocked": "O servidor do arquivo bloqueou o acesso (CORS). Use um arquivo da pasta Data do Foundry ou um servidor que permita o acesso.",

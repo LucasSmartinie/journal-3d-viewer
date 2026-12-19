@@ -30,6 +30,10 @@
       "Empty": "No model chosen",
       "EmptyHint": "Edit the page to choose a .glb file",
       "Loading": "Loading…",
+      "TooMany": "Too many 3D models open",
+      "LoadHere": "Load here",
+      "ContextLost": "The browser unloaded the 3D model to free memory",
+      "Reload": "Reload",
       "Error": {
         "NotFound": "File not found. Check the path or upload the file again.",
         "Blocked": "The file server blocked access (CORS). Use a file in the Foundry Data folder or a server that allows access.",

@@ -66,7 +66,7 @@
   outline: 2px solid var(--color-warm-2, currentColor);
 }
 
-/* Page state on top of the stage: no file, loading, or a load error. The container is a persistent
+/* Page state on top of the stage: no file, loading, a load error, too many viewers or a lost context. The container is a persistent
    live region from the template; the sheet fills it and sets data-state (empty when ready). */
 .journal-3d-viewer-status {
   position: absolute;
@@ -105,8 +105,28 @@
   color: var(--color-text-secondary);
 }
 
+.journal-3d-viewer-status[data-state="contextLost"] .journal-3d-viewer-status-body > i {
+  color: var(--color-level-warning, currentColor);
+}
+
+/* "Carregar aqui" / "Recarregar": the only clickable thing in the status overlay. */
+.journal-3d-viewer-status .journal-3d-viewer-status-action {
+  pointer-events: auto;
+  width: auto;
+  margin-top: 0.5rem;
+  padding: 0 0.75rem;
+  color: var(--button-text-color);
+  background: var(--button-background-color);
+}
+
+.journal-3d-viewer-status .journal-3d-viewer-status-action:focus-visible {
+  outline: 2px solid var(--color-warm-2, currentColor);
+}
+
 /* Saving a view needs a loaded model; the other tools need a viewer at all. */
 .journal-3d-viewer-viewer:not([data-state="ready"]) [data-action="journal3dSaveInitialView"],
-.journal-3d-viewer-viewer[data-state="error"] .journal-3d-viewer-tools {
+.journal-3d-viewer-viewer[data-state="error"] .journal-3d-viewer-tools,
+.journal-3d-viewer-viewer[data-state="blocked"] .journal-3d-viewer-tools,
+.journal-3d-viewer-viewer[data-state="contextLost"] .journal-3d-viewer-tools {
   display: none;
 }

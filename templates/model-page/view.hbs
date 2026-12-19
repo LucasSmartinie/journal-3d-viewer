@@ -15,7 +15,7 @@
   <div class="journal-page-content journal-3d-viewer-page-content">
     <div class="journal-3d-viewer-viewer">
       <div class="journal-3d-viewer-stage journal-3d-viewer-page-stage"></div>
-      {{! Persistent live region: the sheet only changes its content and data-state (no file, loading, error). }}
+      {{! Persistent live region: the sheet only changes its content and data-state (no file, loading, error, too many viewers, context lost). }}
       <div class="journal-3d-viewer-status" role="status" aria-live="polite"></div>
       {{#if viewerTools}}
         {{! Icon-only buttons, top-right, shown on hover or keyboard focus. Order: reset, save, clear. }}
