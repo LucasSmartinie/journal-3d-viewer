@@ -5,7 +5,7 @@
     },
     "HINTS": {
       "JournalEntryPage": {
-        "journal-3d-viewer.model": "Shows a .glb or .gltf model that each player rotates on their own screen."
+        "journal-3d-viewer.model": "Shows a .glb, .gltf or .obj model that each player rotates on their own screen."
       }
     }
   },
@@ -13,8 +13,13 @@
     "Page": {
       "Src": {
         "Label": "Model file",
-        "Hint": "Prefer .glb: it is a single file. A .gltf needs its .bin and texture files in the same folder, and Foundry's upload does not accept .bin files.",
-        "Invalid": "Choose a .glb or .gltf file. Other formats are not supported yet."
+        "Hint": "Prefer .glb: it is a single file. A .gltf needs its .bin and texture files in the same folder, and Foundry's upload does not accept .bin files. An .obj can use a .mtl file for its materials.",
+        "Invalid": "Choose a .glb, .gltf or .obj file. Other formats are not supported yet."
+      },
+      "Mtl": {
+        "Label": "Materials file (.mtl)",
+        "Hint": "Leave empty to use the .mtl named inside the .obj, from the .obj's folder. The textures named in the .mtl must be in the same folder as the .mtl, with the same names. If Media Optimizer is active, it turns images into .webp and changes their names on upload: exclude its folder or copy the files straight into the Data folder.",
+        "Invalid": "Choose a .mtl file, or leave the field empty."
       },
       "Mode": {
         "Label": "Display mode",
@@ -48,7 +53,7 @@
       "InitialViewSaved": "Initial view saved",
       "InitialViewCleared": "Initial view removed",
       "Empty": "No model chosen",
-      "EmptyHint": "Edit the page to choose a .glb file",
+      "EmptyHint": "Edit the page to choose a .glb, .gltf or .obj file",
       "Loading": "Loading…",
       "TooMany": "Too many 3D models open",
       "LoadHere": "Load here",
@@ -57,7 +62,11 @@
       "Error": {
         "NotFound": "File not found. Check the path or upload the file again.",
         "Blocked": "The file server blocked access (CORS). Use a file in the Foundry Data folder or a server that allows access.",
-        "Invalid": "Invalid or corrupted file: it is not a readable glTF model."
+        "Invalid": "Invalid or corrupted file: it is not a readable glTF or OBJ model."
+      },
+      "Warning": {
+        "MaterialsMissing": "The model opened without its materials (.mtl not found or unreadable).",
+        "TexturesMissing": "{count} texture(s) not found."
       }
     }
   }

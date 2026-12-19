@@ -17,6 +17,8 @@
       <div class="journal-3d-viewer-stage journal-3d-viewer-page-stage"></div>
       {{! Persistent live region: the sheet only changes its content and data-state (no file, loading, error, too many viewers, context lost). }}
       <div class="journal-3d-viewer-status" role="status" aria-live="polite"></div>
+      {{! Partial load warnings (missing .mtl or textures), filled by the sheet once the model is shown. }}
+      <p class="journal-3d-viewer-warning" role="status" aria-live="polite" hidden></p>
       {{#if viewerTools}}
         {{! Icon-only buttons, top-right, shown on hover or keyboard focus. Order: reset, save, clear. }}
         <div class="journal-3d-viewer-tools">

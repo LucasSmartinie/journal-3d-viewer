@@ -3,6 +3,7 @@ import {
   clearsInitialView,
   initialViewClearedBySrcChange,
   validateModelSrc,
+  validateMtlPath,
 } from "../core/page-rules.js";
 
 const { TypeDataModel } = foundry.abstract;
@@ -25,6 +26,21 @@ class ModelFilePathField extends FilePathField {
    */
   _validateType(value, _options) {
     const key = validateModelSrc(value);
+    if (key) throw new Error(game.i18n?.localize(key) ?? key);
+  }
+}
+
+/**
+ * Material file of an OBJ page. Same GRAPHICS picker (it lists .mtl), but only empty or a `.mtl` path is
+ * accepted, with a translated message. Trimmed like the model file. Empty = the OBJ's `mtllib` line.
+ */
+class MtlFilePathField extends FilePathField {
+  /**
+   * @param {unknown} value
+   * @param {object} _options
+   */
+  _validateType(value, _options) {
+    const key = validateMtlPath(value);
     if (key) throw new Error(game.i18n?.localize(key) ?? key);
   }
 }
@@ -54,11 +70,12 @@ export class ModelPageData extends TypeDataModel {
         trim: true,
         initial: PAGE_DEFAULTS.src,
       }),
-      mtl: new FilePathField({
+      mtl: new MtlFilePathField({
         categories: ["GRAPHICS"],
         required: true,
         nullable: false,
         blank: true,
+        trim: true,
         initial: PAGE_DEFAULTS.mtl,
       }),
       mode: new StringField({ required: true, nullable: false, blank: false, initial: PAGE_DEFAULTS.mode }),

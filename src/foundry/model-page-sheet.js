@@ -4,7 +4,9 @@ import {
   classifyLoadError,
   loadErrorMessageKey,
   pageViewState,
+  usesMaterialFile,
   validateModelSrc,
+  validateMtlPath,
 } from "../core/page-rules.js";
 import { ModelViewer } from "../core/viewer.js";
 import { activeViewers } from "./active-viewers.js";
@@ -18,6 +20,17 @@ const VIEWER_SELECTOR = `.${MODULE_ID}-viewer`;
 const STATUS_CLASS = `${MODULE_ID}-status`;
 const STATUS_BODY_CLASS = `${MODULE_ID}-status-body`;
 const STATUS_ACTION_CLASS = `${MODULE_ID}-status-action`;
+const WARNING_CLASS = `${MODULE_ID}-warning`;
+
+/**
+ * Translation of the loader warning codes (docs/ARCHITECTURE.md, Loader contract). Codes without an
+ * entry are not shown.
+ * @type {Record<string, string>}
+ */
+const WARNING_KEYS = {
+  materialsMissing: "JOURNAL3D.Viewer.Warning.MaterialsMissing",
+  texturesMissing: "JOURNAL3D.Viewer.Warning.TexturesMissing",
+};
 
 /**
  * What a page keeps in the active viewers pool when its viewer turns off: the local camera and the
@@ -111,6 +124,13 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   /** The browser dropped this viewer's WebGL context; the viewer is kept only to read its camera. */
   #contextLost = false;
 
+  /**
+   * Partial load warnings of the model on screen (e.g. OBJ without its .mtl). Memory only; cleared when
+   * another model loads or the viewer is disposed.
+   * @type {{ code: string, count?: number }[]}
+   */
+  #warnings = [];
+
   /** Local camera to put back once the model being loaded is shown (viewer turned on again). */
   #restoreCamera = /** @type {import("../core/framing.js").CameraState | null} */ (null);
 
@@ -130,7 +150,11 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
         hasInitialView: !!this.document.system.initialView,
       };
     }
-    if (!this.isView) this.#prepareModeContext(context);
+    if (!this.isView) {
+      // The .mtl field only matters for OBJ; its saved value stays when it is hidden (decision 03-2).
+      context.showMtl = usesMaterialFile(this.document._source.system?.src);
+      this.#prepareModeContext(context);
+    }
   }
 
   /**
@@ -178,7 +202,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   }
 
   /**
-   * Rejects a model file the page cannot show with a short translated message (the data model would
+   * Rejects a model file the page cannot show (or a material file that is not a .mtl) with a short translated message (the data model would
    * reject it too, but its error lists the whole field path) and puts the field back to the saved file.
    *
    * Saves the mode options already resolved against the submitted mode, replacing the whole
@@ -190,7 +214,8 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
    * @param {object} [updateData]
    */
   _prepareSubmitData(event, form, formData, updateData) {
-    const key = validateModelSrc(formData.object?.["system.src"]);
+    const key =
+      validateModelSrc(formData.object?.["system.src"]) ?? validateMtlPath(formData.object?.["system.mtl"]);
     if (key) {
       this.render();
       throw new Error(game.i18n.localize(key));
@@ -370,6 +395,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     const status = /** @type {HTMLElement | null} */ (container.querySelector(`.${STATUS_CLASS}`));
     if (!status) return;
     status.dataset.state = state;
+    this.#renderWarnings(container, state);
     if (state === "ready") {
       status.replaceChildren();
       return;
@@ -423,6 +449,28 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   }
 
   /**
+   * Fills the discreet warning line at the bottom of the viewer (partial load: missing .mtl or
+   * textures). Shown only while the model is on screen.
+   * @param {Element} container
+   * @param {import("../core/page-rules.js").PageViewState} state
+   */
+  #renderWarnings(container, state) {
+    const line = /** @type {HTMLElement | null} */ (container.querySelector(`.${WARNING_CLASS}`));
+    if (!line) return;
+    const texts =
+      state === "ready"
+        ? this.#warnings
+            .filter((warning) => WARNING_KEYS[warning.code])
+            .map((warning) =>
+              game.i18n.format(WARNING_KEYS[warning.code], { count: String(warning.count ?? 0) }),
+            )
+        : [];
+    const text = texts.join(" · ");
+    if (line.textContent !== text) line.textContent = text;
+    line.hidden = !text;
+  }
+
+  /**
    * Creates the viewer and loads the page's model. Only while this page holds an active slot.
    * @param {HTMLElement} stage
    * @param {import("../core/framing.js").CameraState | null} camera Local camera to restore once loaded.
@@ -457,13 +505,14 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     if (!viewer) return;
     const token = ++this.#loadToken;
     this.#loadingSrc = src;
+    this.#warnings = [];
     const loader = ModelPageSheet.catalogs?.loaders.findForPath(src);
     if (!loader) {
       this.#onLoadFailed(src, new Error(`No loader for "${src}"`));
       return;
     }
     try {
-      const { object } = await loader.load(src, { mtl: this.document.system.mtl || undefined });
+      const { object, warnings } = await loader.load(src, { mtl: this.document.system.mtl || undefined });
       if (token !== this.#loadToken || viewer !== this.#viewer || viewer.disposed) {
         // Stale: src changed or the viewer closed while loading. Free the unused model.
         disposeObject3D(object);
@@ -475,6 +524,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       this.#restoreCamera = null;
       this.#loadingSrc = "";
       this.#loadedSrc = src;
+      this.#warnings = Array.isArray(warnings) ? warnings : [];
       this.#renderStatus();
     } catch (error) {
       if (token !== this.#loadToken) return;
@@ -581,6 +631,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     this.#loadingSrc = "";
     this.#contextLost = false;
     this.#restoreCamera = null;
+    this.#warnings = [];
   }
 
   /** The journal hid this page (other page in single-page mode) without closing the sheet. */

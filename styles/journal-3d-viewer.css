@@ -125,6 +125,29 @@
   outline: 2px solid var(--color-warm-2, currentColor);
 }
 
+/* Partial load warning (missing .mtl or textures): a discreet line at the bottom of the viewer that never takes pointer input. */
+.journal-3d-viewer-warning {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  transform: translateX(-50%);
+  font-size: var(--font-size-12, 0.75rem);
+  text-align: center;
+  /* Core warning colours: the same amber in light and dark themes, so dark text keeps its contrast. */
+  color: var(--color-dark-1, #111);
+  background: var(--color-level-warning-bg, rgba(214, 150, 0, 0.8));
+  pointer-events: none;
+}
+
+.journal-3d-viewer-warning[hidden] {
+  display: none;
+}
+
 /* Saving a view needs a loaded model; the other tools need a viewer at all. */
 .journal-3d-viewer-viewer:not([data-state="ready"]) [data-action="journal3dSaveInitialView"],
 .journal-3d-viewer-viewer[data-state="error"] .journal-3d-viewer-tools,

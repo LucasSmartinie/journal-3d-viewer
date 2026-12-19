@@ -30,11 +30,18 @@ export const myLoader = {
   id: "stl", // unique
   extensions: ["stl"], // lower-case, no dot
   async load(url, options) {
-    // options come from page data (e.g. { mtl })
-    return { object, animations }; // THREE.Object3D, THREE.AnimationClip[] ([] if none)
+    // options come from page data (e.g. { mtl }); onProgress?(loaded, total) may be passed too
+    return { object, animations, warnings }; // THREE.Object3D, THREE.AnimationClip[] ([] if none)
   },
 };
 ```
+
+`warnings` is optional: `{ code: string, count?: number }[]`, partial problems that do not stop the model from
+showing. Codes carry no text (core is framework-free); `src/foundry` translates them into a discreet line at the
+bottom of the viewer. Codes in use: `materialsMissing` (OBJ whose `.mtl` could not be fetched or read: default
+material) and `texturesMissing` with `count` (textures not found even as `.webp` or with the Media Optimizer's
+normalized name; their maps are removed from the material and the URLs go to the console). A loader that has
+nothing to report omits it or returns `[]`.
 
 ### Display mode (`src/modes/*.js`)
 
@@ -147,7 +154,9 @@ are never written to a document (golden rule 1).
 | `background`  | colour or empty                       | `""` (transparent)           |
 | `lighting`    | preset id                             | `"studio"`                   |
 
-`src` accepts `.glb`/`.gltf` in F1 (validated in the data model). Changing `src` clears `initialView`.
+`src` accepts `.glb`, `.gltf` and `.obj` (validated in the data model). Changing `src` clears `initialView`.
+`mtl` only matters for OBJ (the edit view shows it only when `src` is an `.obj`) and accepts empty or a `.mtl` path;
+empty = the file named on the OBJ's `mtllib` line, in the OBJ's folder.
 `initialView` is the only field the module writes from the viewer (golden rule 1). Terms: `GLOSSARY.md`.
 
 Declare the sub-type in `module.json` → `documentTypes.JournalEntryPage.model` in F1, together with the

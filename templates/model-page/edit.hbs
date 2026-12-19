@@ -10,6 +10,18 @@
     hint="JOURNAL3D.Page.Src.Hint"
   }}
 
+  {{#if showMtl}}
+    {{! OBJ materials. Empty = the .mtl named on the OBJ's mtllib line, in the OBJ's folder. }}
+    {{formGroup
+      systemFields.mtl
+      value=source.system.mtl
+      rootId=rootId
+      localize=true
+      label="JOURNAL3D.Page.Mtl.Label"
+      hint="JOURNAL3D.Page.Mtl.Hint"
+    }}
+  {{/if}}
+
   {{#if modeSelect}}
     {{! Display mode: every registered mode. The sheet submits on change and re-renders with the new mode's fields. }}
     <div class="form-group">

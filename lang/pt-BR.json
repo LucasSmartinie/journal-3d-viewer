@@ -5,7 +5,7 @@
     },
     "HINTS": {
       "JournalEntryPage": {
-        "journal-3d-viewer.model": "Mostra um modelo .glb ou .gltf que cada jogador gira na própria tela."
+        "journal-3d-viewer.model": "Mostra um modelo .glb, .gltf ou .obj que cada jogador gira na própria tela."
       }
     }
   },
@@ -13,8 +13,13 @@
     "Page": {
       "Src": {
         "Label": "Arquivo do modelo",
-        "Hint": "Prefira .glb: é um arquivo só. Um .gltf precisa dos arquivos .bin e das texturas na mesma pasta, e o upload do Foundry não aceita arquivos .bin.",
-        "Invalid": "Escolha um arquivo .glb ou .gltf. Outros formatos ainda não são aceitos."
+        "Hint": "Prefira .glb: é um arquivo só. Um .gltf precisa dos arquivos .bin e das texturas na mesma pasta, e o upload do Foundry não aceita arquivos .bin. Um .obj pode usar um arquivo .mtl para os materiais.",
+        "Invalid": "Escolha um arquivo .glb, .gltf ou .obj. Outros formatos ainda não são aceitos."
+      },
+      "Mtl": {
+        "Label": "Arquivo de materiais (.mtl)",
+        "Hint": "Deixe vazio para usar o .mtl citado dentro do .obj, na pasta do .obj. As texturas citadas no .mtl precisam estar na mesma pasta do .mtl, com os mesmos nomes. Se o Media Optimizer estiver ativo, ele troca as imagens por .webp e muda os nomes no upload: exclua a pasta dele ou copie os arquivos direto para a pasta Data.",
+        "Invalid": "Escolha um arquivo .mtl ou deixe o campo vazio."
       },
       "Mode": {
         "Label": "Modo de exibição",
@@ -48,7 +53,7 @@
       "InitialViewSaved": "Vista inicial salva",
       "InitialViewCleared": "Vista inicial removida",
       "Empty": "Nenhum modelo escolhido",
-      "EmptyHint": "Edite a página para escolher um arquivo .glb",
+      "EmptyHint": "Edite a página para escolher um arquivo .glb, .gltf ou .obj",
       "Loading": "Carregando…",
       "TooMany": "Muitos modelos 3D abertos",
       "LoadHere": "Carregar aqui",
@@ -57,7 +62,11 @@
       "Error": {
         "NotFound": "Arquivo não encontrado. Confira o caminho ou envie o arquivo de novo.",
         "Blocked": "O servidor do arquivo bloqueou o acesso (CORS). Use um arquivo da pasta Data do Foundry ou um servidor que permita o acesso.",
-        "Invalid": "Arquivo inválido ou corrompido: não é um modelo glTF legível."
+        "Invalid": "Arquivo inválido ou corrompido: não é um modelo glTF ou OBJ legível."
+      },
+      "Warning": {
+        "MaterialsMissing": "O modelo abriu sem materiais (.mtl não encontrado ou ilegível).",
+        "TexturesMissing": "{count} textura(s) não encontrada(s)."
       }
     }
   }

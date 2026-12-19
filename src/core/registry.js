@@ -40,6 +40,14 @@ export function createRegistry(kind) {
  * @typedef {object} LoadedModel
  * @property {import("three").Object3D} object Root object to add to the scene.
  * @property {import("three").AnimationClip[]} animations Embedded clips (empty for OBJ).
+ * @property {LoadWarning[]} [warnings] Partial load problems (the model still shows). Codes only; the
+ *   host translates them. Omitted or [] when everything loaded.
+ */
+
+/**
+ * @typedef {object} LoadWarning
+ * @property {string} code e.g. "materialsMissing" (OBJ without its .mtl), "texturesMissing".
+ * @property {number} [count] How many items the warning is about (e.g. missing textures).
  */
 
 /**

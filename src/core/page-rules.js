@@ -53,8 +53,8 @@ export function initialViewClearedBySrcChange(systemChanged) {
   return "src" in systemChanged && "initialView" in systemChanged && systemChanged.initialView === null;
 }
 
-/** File extensions a 3D model page accepts in F1 (lower case, without the dot). */
-export const ACCEPTED_MODEL_EXTENSIONS = Object.freeze(["glb", "gltf"]);
+/** File extensions a 3D model page accepts (lower case, without the dot). OBJ since F2 (decision 03). */
+export const ACCEPTED_MODEL_EXTENSIONS = Object.freeze(["glb", "gltf", "obj"]);
 
 /**
  * Is this a model file the page accepts? Only the extension counts: Data paths, S3/Forge paths and
@@ -80,6 +80,31 @@ export function validateModelSrc(src) {
   const value = typeof src === "string" ? src.trim() : src;
   if (value == null || value === "") return null;
   return isAcceptedModelPath(value) ? null : "JOURNAL3D.Page.Src.Invalid";
+}
+
+/**
+ * Validates a page's `mtl` (OBJ materials). Empty (or only spaces) is allowed: the OBJ loader then uses
+ * the OBJ's own `mtllib` line. Otherwise the path must end in `.mtl` (case, query and hash ignored).
+ *
+ * @param {unknown} mtl
+ * @returns {string | null} Translation key of the problem, or null when the value is valid.
+ */
+export function validateMtlPath(mtl) {
+  const value = typeof mtl === "string" ? mtl.trim() : mtl;
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") return "JOURNAL3D.Page.Mtl.Invalid";
+  return extensionOf(value) === "mtl" ? null : "JOURNAL3D.Page.Mtl.Invalid";
+}
+
+/**
+ * Does a page with this `src` use a material file? Only OBJ does, so the edit view shows the `mtl` field
+ * only then (the saved value stays when it is hidden).
+ *
+ * @param {unknown} src
+ * @returns {boolean}
+ */
+export function usesMaterialFile(src) {
+  return typeof src === "string" && extensionOf(src.trim()) === "obj";
 }
 
 /** @typedef {"empty" | "loading" | "error" | "blocked" | "contextLost" | "ready"} PageViewState */
