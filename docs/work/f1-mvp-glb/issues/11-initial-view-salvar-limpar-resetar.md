@@ -8,7 +8,7 @@ passam a começar nele, e a **local camera** de quem já está olhando não pula
 
 **Blocked by:** 10 (Página de modelo 3D mostrando um GLB)
 
-**Status:** ready-for-agent
+**Status:** in-progress
 
 - [ ] `ModelViewer`: sem **initial view** usa **automatic framing**; com **initial view**, o **automatic framing** não
       a sobrescreve ao carregar o modelo (teste unitário).
