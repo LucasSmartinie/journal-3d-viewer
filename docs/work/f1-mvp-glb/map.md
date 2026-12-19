@@ -30,16 +30,18 @@ carregamento e erro e o esquema de dados completo do `docs/ARCHITECTURE.md` com 
 - [De onde pode vir o arquivo](issues/05-de-onde-pode-vir-o-arquivo.md): qualquer caminho ou URL (Data, S3, Forge); só `.glb`/`.gltf` validados no modelo de dados; três mensagens de erro distintas; dica na edição recomendando `.glb`; sem arquivo, aviso e nenhum WebGL.
 - [Quem pode fazer o quê](issues/06-quem-pode-fazer-o-que.md): salvar e limpar a **initial view** = quem pode editar a página (GM, Assistente, dono), sem `gmOnlyFields`; compêndio trancado só reseta; observadores fazem tudo que é local.
 - [Quando o visualizador liga e quantos ficam ativos](issues/07-quando-o-visualizador-liga.md): liga sozinho ao entrar na área visível; máximo de 7 **active viewers**, desligando o mais antigo fora da tela; **local camera** lembrada em memória ao religar; mensagem + "Recarregar" se o contexto WebGL cair.
+- [Fundo e iluminação no F1](issues/08-fundo-e-iluminacao-no-f1.md): fixos, sem interface; fundo transparente sobre a variável do tema; `studio` = `RoomEnvironment` gerado no código + luz principal suave.
 - [Como outros módulos V14 mostram GLB](issues/02-glb-em-outros-modulos.md): nenhum mostra GLB em página de diário; licenças só permitem estudo; riscos são roda do mouse x rolagem, contexto WebGL perdido, CORS e Draco por CDN.
 
 ## Not yet specified
 
-_(vazio: a névoa restante virou os tickets "Fundo e iluminação no F1" e "Como o GM acha o novo tipo de página")_
+_(vazio)_
 
 ## Out of scope
 
 - OBJ/MTL, turntable na interface, popout, teste de abrir/fechar 20 vezes: F2.
 - Animações do rig: F4. Embutir em página de texto: F5. Física: F6.
 - Compressão Draco e outros formatos novos (quando vierem, decoder dentro do pacote, nunca por CDN).
+- Interface para escolher fundo e presets de luz: F3 (ver "Fundo e iluminação no F1").
 - Sincronizar câmera entre jogadores ("modo apresentação"), FBX.
 - Testes E2E automatizados (DECISIONS #12).

@@ -69,7 +69,8 @@ The architecture keeps room for all of them.
 ## F3 — Polish and v1.0
 
 - Agents: pt-BR + English strings, module settings, README with GIFs, CHANGELOG, GitHub release workflow
-  (zip with module.json, dist, styles, lang, README, LICENSE, CHANGELOG).
+  (zip with module.json, dist, styles, lang, README, LICENSE, CHANGELOG). GM options in the edit view for the
+  page background colour and lighting presets (fields already exist since F1; F1 uses fixed defaults).
 - Orchestrator: test PF2e, 3D Canvas and Dice So Nice; record GIFs; submit the package on foundryvtt.com.
 - **Gate G3:** install by manifest URL works on a clean Foundry; package listed.
 
