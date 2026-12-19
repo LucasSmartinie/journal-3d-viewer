@@ -51,6 +51,20 @@ describe("i18n", () => {
     }
   });
 
+  it("has the too-many-viewers and lost-context messages with their buttons in both languages", () => {
+    const lookup = (obj, path) => path.split(".").reduce((node, key) => node?.[key], obj);
+    expect(lookup(ptBR, "JOURNAL3D.Viewer.TooMany")).toBe("Muitos modelos 3D abertos");
+    expect(lookup(ptBR, "JOURNAL3D.Viewer.LoadHere")).toBe("Carregar aqui");
+    expect(lookup(ptBR, "JOURNAL3D.Viewer.ContextLost")).toBe(
+      "O navegador descarregou o modelo 3D para liberar memória",
+    );
+    expect(lookup(ptBR, "JOURNAL3D.Viewer.Reload")).toBe("Recarregar");
+    for (const key of ["TooMany", "LoadHere", "ContextLost", "Reload"]) {
+      const value = lookup(en, `JOURNAL3D.Viewer.${key}`);
+      expect(typeof value === "string" && value.trim().length > 0, `${key} in en`).toBe(true);
+    }
+  });
+
   it("en and pt-BR have exactly the same keys", () => {
     expect(keyPaths(ptBR).sort()).toEqual(keyPaths(en).sort());
   });

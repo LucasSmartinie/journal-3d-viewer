@@ -106,6 +106,25 @@ describe("pageViewState", () => {
   });
 });
 
+describe("pageViewState for active viewers (ticket 14)", () => {
+  it("is blocked while the page waits for an active viewer slot (Carregar aqui)", () => {
+    expect(pageViewState({ src: "a.glb", blocked: true })).toBe("blocked");
+  });
+
+  it("is contextLost when the browser dropped the WebGL context (Recarregar)", () => {
+    expect(pageViewState({ src: "a.glb", contextLost: true })).toBe("contextLost");
+  });
+
+  it("is still empty without a file, whatever the active viewer state", () => {
+    expect(pageViewState({ src: "", blocked: true })).toBe("empty");
+    expect(pageViewState({ src: "", contextLost: true })).toBe("empty");
+  });
+
+  it("is ready when not blocked and the context is fine", () => {
+    expect(pageViewState({ src: "a.glb", blocked: false, contextLost: false })).toBe("ready");
+  });
+});
+
 describe("classifyLoadError", () => {
   it("classifies HTTP 404 and 410 from three's FileLoader as notFound", () => {
     expect(classifyLoadError(httpError(404, "Not Found"))).toBe("notFound");
