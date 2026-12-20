@@ -93,5 +93,6 @@ Turn it into a guard: a line in this file, a skill note, an ESLint rule or a tes
 
 ## Current phase
 
-F1 gate G1 closed on 2026-12-19 (3D model pages with GLB/glTF, initial view, active viewers limit 7; manual check passed
-in both test worlds). Next: F2 (OBJ, turntable and robustness). Plan it with `/wayfinder` before any code.
+F2 gate G2 closed on 2026-12-19 (OBJ + MTL, turntable with options, model window, show to players, detached windows;
+manual check passed in CSB, D&D 5e and Simple World-Building). Next: F3 (polish and v1.0). Plan it with `/wayfinder`
+before any code.

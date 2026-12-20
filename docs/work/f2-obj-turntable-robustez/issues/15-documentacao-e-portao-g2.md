@@ -5,13 +5,13 @@ ROADMAP atualizados; o orquestrador percorre a checagem manual do G2 e o agente 
 
 **Blocked by:** 08, 09, 10, 11, 12, 13, 14
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] README, ARCHITECTURE (contratos e tabela de dados) e GLOSSARY (se surgir termo novo) atualizados.
-- [ ] Checagem manual: CSB, Simple Worldbuilding e D&D 5e; diário com 5 páginas 3D aberto e fechado 20 vezes sem
+- [x] Checagem manual: CSB, Simple Worldbuilding e D&D 5e; diário com 5 páginas 3D aberto e fechado 20 vezes sem
       erro de contexto WebGL; OBJ com/sem MTL e com Media Optimizer; turntable; janela do modelo; mostrar aos
       jogadores com dois usuários; janela destacada; Filepicker Plus ativo.
-- [ ] `docs/ROADMAP.md`: checklist do F2 e gate G2 marcados.
+- [x] `docs/ROADMAP.md`: checklist do F2 e gate G2 marcados.
 
 ## Roteiro da checagem manual (G2)
 
@@ -62,3 +62,7 @@ a ficha salva a cada mudança e, no submit da troca de modo, o formulário ainda
 gravava os padrões. Corrigido: as opções enviadas são juntadas às já salvas antes de resolver.
 
 Falta: reteste do Turntable → Órbita → Turntable (um mundo basta).
+
+## Reteste final (2026-12-19)
+
+Turntable → Órbita → Turntable mantém as opções (confirmado pelo orquestrador). Gate G2 fechado.

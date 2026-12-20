@@ -76,14 +76,15 @@ The architecture keeps room for all of them.
   Plus (GLB preview) and Media Optimizer (OBJ textures converted on upload).
 - **Gate G2:** CSB, Simple Worldbuilding and D&D 5e pass; a journal with 5 model pages opens and closes 20 times
   without WebGL context errors. Turntable must land without touching `src/core` (proves the plug-in design).
-  Implemented 2026-12-19 on branch `feat/f2-obj-turntable-robustez` (tickets 08–14 of `docs/work/f2-obj-turntable-robustez/`);
-  the gate waits for the orchestrator's manual check (ticket 15):
+  **Closed 2026-12-19**: tickets 08–15 of `docs/work/f2-obj-turntable-robustez/` done on branch
+  `feat/f2-obj-turntable-robustez`:
   - [x] Mode selector with options declared by each mode; turntable speed, direction, axis, drag (08, 09; 09 did
         not touch `src/core`).
   - [x] OBJ + MTL (field or `mtllib`), texture fallbacks for Media Optimizer renames, partial warnings (10).
   - [x] Load progress and large file warning; automatic framing tested with OBJ (11).
   - [x] Viewer in detached windows (12); model window "open in window" (13); show model to players (14).
-  - [ ] Manual G2 check by the orchestrator (15).
+  - [x] Manual G2 check by the orchestrator (15): CSB, D&D 5e and Simple World-Building, two rounds in Chrome;
+        the bugs found (reload on `.mtl` change, gray OBJ, turntable tilt, mode options kept) fixed and retested.
 
 ## F3 — Polish and v1.0
 
