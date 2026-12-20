@@ -83,7 +83,8 @@
       "NoneChosen": "Choose at least one player.",
       "Confirm": "Show",
       "Shown": "Model shown to {count} player(s).",
-      "Failed": "{count} player(s) did not receive the model (offline, timed out or refused)."
+      "Failed": "{count} player(s) did not receive the model (offline, timed out or refused).",
+      "Error": "Could not show the model to the players. See the console (F12) for details."
     }
   }
 }

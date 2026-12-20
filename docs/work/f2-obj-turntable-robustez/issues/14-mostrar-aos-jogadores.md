@@ -19,3 +19,4 @@ receberam e quantos falharam. Ver "Janela do modelo e Mostrar aos jogadores" na 
 ## Comments
 
 - 2026-12-19: implementado no branch `feat/f2-obj-turntable-robustez` (testes antes, depois a implementação; reviewer por lote). Checagens que só o Foundry mostra ficam no ticket 15 (gate G2).
+- 2026-12-19 (review dos tickets 13–14): pedido o teste do receptor que recusa remetente não-GM (feito, `tests/unit/show-model-handler.test.js`) e o tratamento de erro do "mostrar" (aviso ao GM). Limitação conhecida: mostrar de novo com outra iluminação ou fundo não muda uma janela já aberta (iluminação e fundo só se aplicam ao criar o viewer); entra junto com as opções de fundo/iluminação no F3. `failedIds` e os dois pontos de catálogo ficam como estão.

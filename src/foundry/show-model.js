@@ -35,6 +35,17 @@ export function createShowModelHandler(openSnapshot) {
  * @param {import("../core/show-model.js").ShowPayload} payload
  */
 export async function showToPlayers(payload) {
+  try {
+    await sendToChosenPlayers(payload);
+  } catch (error) {
+    // Called from click actions without await: never leave a rejection unhandled; tell the GM.
+    console.error(`${MODULE_ID} | Could not show the model to players`, error);
+    ui.notifications.error(game.i18n.localize("JOURNAL3D.Show.Error"));
+  }
+}
+
+/** @param {import("../core/show-model.js").ShowPayload} payload */
+async function sendToChosenPlayers(payload) {
   if (!game.user.isGM || !payload?.src) return;
   const connected = () => game.users.filter((/** @type {any} */ u) => u.active && !u.isGM);
   const players = connected();

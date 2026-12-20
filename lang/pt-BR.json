@@ -83,7 +83,8 @@
       "NoneChosen": "Escolha pelo menos um jogador.",
       "Confirm": "Mostrar",
       "Shown": "Modelo mostrado para {count} jogador(es).",
-      "Failed": "{count} jogador(es) não receberam o modelo (offline, sem resposta ou recusaram)."
+      "Failed": "{count} jogador(es) não receberam o modelo (offline, sem resposta ou recusaram).",
+      "Error": "Não foi possível mostrar o modelo aos jogadores. Veja o console (F12) para detalhes."
     }
   }
 }
