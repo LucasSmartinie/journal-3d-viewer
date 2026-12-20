@@ -72,6 +72,18 @@
         "MaterialsMissing": "O modelo abriu sem materiais (.mtl não encontrado ou ilegível).",
         "TexturesMissing": "{count} textura(s) não encontrada(s)."
       }
+    },
+    "Show": {
+      "Button": "Mostrar aos jogadores",
+      "Title": "Mostrar modelo 3D aos jogadores",
+      "Hint": "Cada jogador recebe uma janela com o modelo e move a própria câmera. A sua vista não é enviada.",
+      "AllPlayers": "Todos os jogadores conectados",
+      "Players": "Jogadores conectados",
+      "NoPlayers": "Nenhum jogador conectado.",
+      "NoneChosen": "Escolha pelo menos um jogador.",
+      "Confirm": "Mostrar",
+      "Shown": "Modelo mostrado para {count} jogador(es).",
+      "Failed": "{count} jogador(es) não receberam o modelo (offline, sem resposta ou recusaram)."
     }
   }
 }

@@ -6,8 +6,10 @@ import {
   validateModelSrc,
   validateMtlPath,
 } from "../core/page-rules.js";
+import { buildShowPayload } from "../core/show-model.js";
 import { MODULE_ID } from "./constants.js";
 import { ModelWindow } from "./model-window.js";
+import { showToPlayers } from "./show-model.js";
 import { VIEWER_PARTIAL, ViewerHost } from "./viewer-host.js";
 
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
@@ -84,6 +86,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       journal3dOpenWindow: ModelPageSheet.#onOpenWindow,
       journal3dLoadHere: ModelPageSheet.#onLoadHere,
       journal3dReload: ModelPageSheet.#onReload,
+      journal3dShowPlayers: ModelPageSheet.#onShowPlayers,
     },
   };
 
@@ -145,6 +148,8 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
         hasInitialView: !!this.document.system.initialView,
         // "Abrir em janela": everyone, it is local to this user.
         canOpenWindow: true,
+        // "Mostrar aos jogadores": GM and Assistant only; the receiver refuses anyone else anyway.
+        canShowPlayers: game.user.isGM,
       };
     }
     if (!this.isView) {
@@ -327,6 +332,16 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
   static #onOpenWindow() {
     if (!this.document.system?.src) return;
     ModelWindow.open(this.document);
+  }
+
+  /**
+   * "Mostrar aos jogadores" (GM only): each chosen player gets the model window with a copy of the
+   * page's data. Never this user's camera, and no document is written.
+   * @this {ModelPageSheet}
+   */
+  static #onShowPlayers() {
+    if (!game.user.isGM || !this.document.system?.src) return;
+    showToPlayers(buildShowPayload(this.document));
   }
 
   /** The journal hid this page (other page in single-page mode) without closing the sheet. */

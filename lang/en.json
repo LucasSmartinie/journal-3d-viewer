@@ -72,6 +72,18 @@
         "MaterialsMissing": "The model opened without its materials (.mtl not found or unreadable).",
         "TexturesMissing": "{count} texture(s) not found."
       }
+    },
+    "Show": {
+      "Button": "Show to players",
+      "Title": "Show 3D model to players",
+      "Hint": "Each player gets a window with the model and moves their own camera. Your view is not sent.",
+      "AllPlayers": "All connected players",
+      "Players": "Connected players",
+      "NoPlayers": "No players are connected.",
+      "NoneChosen": "Choose at least one player.",
+      "Confirm": "Show",
+      "Shown": "Model shown to {count} player(s).",
+      "Failed": "{count} player(s) did not receive the model (offline, timed out or refused)."
     }
   }
 }

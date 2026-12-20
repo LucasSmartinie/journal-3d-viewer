@@ -1,14 +1,16 @@
 import { modelWindowId, modelWindowTitle, windowPoolKey } from "../core/model-window.js";
+import { buildShowPayload } from "../core/show-model.js";
 import { MODULE_ID } from "./constants.js";
 import { MODEL_PAGE_TYPE } from "./model-page-data.js";
+import { showToPlayers } from "./show-model.js";
 import { VIEWER_PARTIAL, ViewerHost } from "./viewer-host.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 /**
- * Copy of a page's viewer data, for a window that shows a model without a live page (ticket 14,
- * "Mostrar aos jogadores"). Not used yet: only the page path is implemented.
- * @typedef {import("./viewer-host.js").ViewerData & { uuid: string, name?: string }} ModelSnapshot
+ * Copy of a page's viewer data, for a window that shows a model without a live page: what a GM sent with
+ * "Mostrar aos jogadores" (validated by `parseShowPayload`; never any camera state).
+ * @typedef {import("../core/show-model.js").ShowPayload} ModelSnapshot
  */
 
 /**
@@ -18,6 +20,11 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
  * Opened from a page ("Abrir em janela"), it follows the page while open: Foundry re-renders it on
  * every page update (it registers in `page.apps`, like a document sheet) and closes it when the page
  * is deleted. The same viewer and local camera survive re-renders while `src` stays the same.
+ *
+ * Opened from a snapshot (a GM used "Mostrar aos jogadores"), it shows that copy of the page data: the
+ * receiver may not even be allowed to see the page. Its title is the page name only when this user can
+ * see the page at LIMITED. No save/clear initial view there. Showing the same page again replaces the
+ * snapshot and keeps the local camera when the file is the same.
  *
  * Golden rule 1: the only document writes are "save current view as initial" and its "clear"
  * counterpart, on the page it was opened from, for users who can edit that page.
@@ -33,6 +40,7 @@ export class ModelWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       journal3dClearInitialView: ModelWindow.#onClearInitialView,
       journal3dLoadHere: ModelWindow.#onLoadHere,
       journal3dReload: ModelWindow.#onReload,
+      journal3dShowPlayers: ModelWindow.#onShowPlayers,
     },
   };
 
@@ -48,9 +56,30 @@ export class ModelWindow extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static async open(page) {
     const existing = foundry.applications.instances.get(modelWindowId(page.uuid));
-    // render({ force: true }) on a rendered app re-renders it, then maximizes and brings it to front.
-    if (existing instanceof ModelWindow) return existing.render({ force: true });
+    if (existing instanceof ModelWindow) {
+      // A window a GM showed to this user now follows the live page it was opened from.
+      existing.#followPage(page);
+      // render({ force: true }) on a rendered app re-renders it, then maximizes and brings it to front.
+      return existing.render({ force: true });
+    }
     return new ModelWindow({ page }).render({ force: true });
+  }
+
+  /**
+   * Opens the model window of a snapshot a GM sent ("Mostrar aos jogadores"), or brings the open window
+   * of that page to the front. An open snapshot window takes the new snapshot (same file: the viewer
+   * and the local camera stay). A window opened from the live page keeps following the page: it
+   * already shows the page's latest data, which is what the GM sent.
+   * @param {ModelSnapshot} snapshot Already validated by `parseShowPayload`.
+   * @returns {Promise<ModelWindow>}
+   */
+  static async show(snapshot) {
+    const existing = foundry.applications.instances.get(modelWindowId(snapshot.uuid));
+    if (existing instanceof ModelWindow) {
+      if (!existing.#page) existing.#snapshot = snapshot;
+      return existing.render({ force: true });
+    }
+    return new ModelWindow({ snapshot }).render({ force: true });
   }
 
   /** Live page this window shows (null when opened from a snapshot). */
@@ -71,7 +100,7 @@ export class ModelWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * @param {object} [options] ApplicationV2 options plus exactly one source of data.
    * @param {any} [options.page] Live 3D model page (opened with "Abrir em janela").
-   * @param {ModelSnapshot} [options.snapshot] Copy of the page data (reserved for ticket 14).
+   * @param {ModelSnapshot} [options.snapshot] Copy of the page data sent by a GM ("Mostrar aos jogadores").
    */
   constructor({ page = null, snapshot = null, ...options } = {}) {
     const uuid = page?.uuid ?? snapshot?.uuid;
@@ -92,6 +121,29 @@ export class ModelWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
+   * A snapshot window becomes a window of the live page (the user opened it from the page): it follows
+   * page updates and offers save/clear initial view to who can edit. Same `src`: same viewer and camera.
+   * @param {any} page
+   */
+  #followPage(page) {
+    if (this.#page) return;
+    this.#page = page;
+    this.#snapshot = null;
+    if (this.rendered) page.apps[this.id] = this;
+  }
+
+  /**
+   * Page this window's uuid points to, when this client has it (null for a compendium page that is not
+   * loaded, or a page this client does not know).
+   * @returns {any}
+   */
+  #knownPage() {
+    if (this.#page) return this.#page;
+    const doc = foundry.utils.fromUuidSync(this.#uuid, { strict: false });
+    return typeof doc?.testUserPermission === "function" ? doc : null;
+  }
+
+  /**
    * Save/clear initial view only for a window opened from the page, and only when this user could edit
    * the page in its sheet (owner, not in a locked compendium; same test as DocumentSheetV2#isEditable).
    * @returns {boolean}
@@ -105,9 +157,9 @@ export class ModelWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Page name, or the "3D Model" type label when this user cannot see the page at LIMITED. */
   get title() {
-    const page = this.#page;
+    const page = this.#knownPage();
     return modelWindowTitle({
-      name: page?.name ?? this.#snapshot?.name,
+      name: this.#page?.name ?? this.#snapshot?.name,
       canSeeName: page ? page.testUserPermission(game.user, "LIMITED") : false,
       fallback: game.i18n.localize(`TYPES.JournalEntryPage.${MODEL_PAGE_TYPE}`),
     });
@@ -134,7 +186,13 @@ export class ModelWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const context = await super._prepareContext(options);
     const data = this.#data();
     context.viewerTools = data?.src
-      ? { canEdit: this.#canEdit(), hasInitialView: !!data.initialView, canOpenWindow: false }
+      ? {
+          canEdit: this.#canEdit(),
+          hasInitialView: !!data.initialView,
+          canOpenWindow: false,
+          // GM and Assistant only; the receiver refuses anyone else anyway.
+          canShowPlayers: game.user.isGM,
+        }
       : null;
     return context;
   }
@@ -224,5 +282,16 @@ export class ModelWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   /** @this {ModelWindow} */
   static #onReload() {
     this.#host.reload();
+  }
+
+  /**
+   * "Mostrar aos jogadores" (GM only): sends the page's data, or the snapshot this window shows. Never
+   * this user's camera.
+   * @this {ModelWindow}
+   */
+  static #onShowPlayers() {
+    if (!game.user.isGM) return;
+    const payload = this.#page ? buildShowPayload(this.#page) : this.#snapshot;
+    if (payload?.src) showToPlayers(payload);
   }
 }

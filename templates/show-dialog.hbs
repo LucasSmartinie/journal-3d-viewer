@@ -1,0 +1,18 @@
+{{!
+  "Mostrar aos jogadores" dialog content (inside the DialogV2 form). Parameters: users (connected non-GM users,
+  { id, name }). "All connected players" starts checked; while it is, the per-player boxes are checked and disabled.
+}}
+<fieldset class="journal-3d-viewer-show">
+  <legend>{{localize "JOURNAL3D.Show.Players"}}</legend>
+  <p class="hint">{{localize "JOURNAL3D.Show.Hint"}}</p>
+  <label class="checkbox">
+    <span>{{localize "JOURNAL3D.Show.AllPlayers"}}</span>
+    <input type="checkbox" name="allPlayers" checked />
+  </label>
+  {{#each users}}
+    <label class="checkbox">
+      <span class="ellipsis">{{name}}</span>
+      <input type="checkbox" name="players" value="{{id}}" checked disabled />
+    </label>
+  {{/each}}
+</fieldset>

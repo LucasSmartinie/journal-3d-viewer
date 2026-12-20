@@ -1,7 +1,10 @@
 import { createCatalogs } from "../catalogs.js";
+import { SHOW_MODEL_QUERY } from "../core/show-model.js";
 import { MODULE_ID } from "./constants.js";
 import { MODEL_PAGE_TYPE, ModelPageData } from "./model-page-data.js";
 import { ModelPageSheet } from "./model-page-sheet.js";
+import { ModelWindow } from "./model-window.js";
+import { createShowModelHandler } from "./show-model.js";
 import { ViewerHost } from "./viewer-host.js";
 
 /**
@@ -29,6 +32,8 @@ Hooks.once("init", () => {
         }),
     },
   );
+  // "Mostrar aos jogadores": a GM asks this client to open the model window with a copy of a page's data.
+  CONFIG.queries[SHOW_MODEL_QUERY] = createShowModelHandler((snapshot) => ModelWindow.show(snapshot));
   console.log(`${MODULE_ID} | init`);
 });
 

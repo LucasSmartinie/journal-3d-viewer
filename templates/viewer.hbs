@@ -2,7 +2,7 @@
   Viewer markup shared by every host (3D model page in a journal, model window). The host's ViewerHost fills the
   status and warning regions and sets data-state.
   Parameters: stageClass (extra class of the stage, for host-specific sizing), tools (null: no toolbar) with
-  canEdit, hasInitialView, canOpenWindow.
+  canEdit, hasInitialView, canOpenWindow, canShowPlayers.
 }}
 <div class="journal-3d-viewer-viewer" tabindex="-1">
   <div class="journal-3d-viewer-stage {{stageClass}}"></div>
@@ -11,7 +11,7 @@
   {{! Partial load warnings (missing .mtl or textures), filled by the host once the model is shown. }}
   <p class="journal-3d-viewer-warning" role="status" aria-live="polite" hidden></p>
   {{#if tools}}
-    {{! Icon-only buttons, top-right, shown on hover or keyboard focus. Order: open in window, reset, save, clear. }}
+    {{! Icon-only buttons, top-right, shown on hover or keyboard focus. Order: open in window, show to players, reset, save, clear. }}
     <div class="journal-3d-viewer-tools">
       {{#if tools.canOpenWindow}}
         <button
@@ -22,6 +22,17 @@
           aria-label="{{localize 'JOURNAL3D.Viewer.OpenWindow'}}"
         >
           <i class="fa-solid fa-up-right-from-square" inert></i>
+        </button>
+      {{/if}}
+      {{#if tools.canShowPlayers}}
+        <button
+          type="button"
+          class="journal-3d-viewer-tool"
+          data-action="journal3dShowPlayers"
+          data-tooltip="{{localize 'JOURNAL3D.Show.Button'}}"
+          aria-label="{{localize 'JOURNAL3D.Show.Button'}}"
+        >
+          <i class="fa-solid fa-eye" inert></i>
         </button>
       {{/if}}
       <button

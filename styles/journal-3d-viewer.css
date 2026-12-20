@@ -206,3 +206,22 @@
 .journal-3d-viewer-viewer[data-state="contextLost"] .journal-3d-viewer-tools {
   display: none;
 }
+
+/* "Show to players" dialog: one row per player, name on the left and its box on the right. */
+.journal-3d-viewer-show {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.journal-3d-viewer-show label.checkbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.journal-3d-viewer-show .hint {
+  margin: 0 0 0.25rem;
+  color: var(--color-text-secondary, inherit);
+}

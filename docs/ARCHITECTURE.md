@@ -160,6 +160,26 @@ viewer. The constructor takes `{ page }` (live page) or `{ snapshot }` (a copy o
 to players); only a window opened from the page may save or clear the initial view, and only for users who can edit
 the page.
 
+### Show to players (`src/core/show-model.js`, `src/foundry/show-model.js`)
+
+- Query `journal-3d-viewer.showModel` (`SHOW_MODEL_QUERY`), registered in `CONFIG.queries` on `init`. The GM sends it
+  with `foundry.documents.User.queryMany(users, name, payload, { timeout: 10000 })` to the connected non-GM users
+  chosen in a DialogV2 ("All connected players" or one box per player). Results are counted with
+  `summarizeShowResults` and reported with `JOURNAL3D.Show.Shown` / `JOURNAL3D.Show.Failed`.
+- Payload (`buildShowPayload(page)`, validated on arrival by `parseShowPayload`): exactly `uuid`, `name`, `src`, `mtl`,
+  `mode`, `modeOptions`, `initialView`, `lighting`, `background`, as plain deep-copied data. Unknown keys are dropped,
+  wrong types fall back to the page defaults, a missing uuid or a `src` that is not an accepted model gives null. No
+  camera state of the sender ever travels, and the flow writes no document (golden rule 1).
+- The receiver (`createShowModelHandler`) throws unless the sender `user.isGM` (every user has `QUERY_USER` by
+  default) or the payload is invalid; core turns the throw into a rejected result, which the GM counts as failed.
+  Otherwise it calls `ModelWindow.show(snapshot)` and answers `{ ok: true }`.
+- One window per uuid: an open snapshot window takes the new snapshot and comes to the front (same `src`: same viewer
+  and local camera); an open window of the live page is kept as is and comes to the front. "Open in window" on a
+  snapshot window turns it into a window of the live page. A snapshot window's title is the page name only when this
+  user can see the page at LIMITED (`fromUuidSync`), else the "3D Model" label.
+- The "Show to players" tool (`journal3dShowPlayers`, `fa-eye`) appears in the viewer toolbar of the page and of the
+  model window only for `game.user.isGM`.
+
 ## Page data (F1; spec in docs/work/f1-mvp-glb/spec.md)
 
 `TypeDataModel` for sub-type `journal-3d-viewer.model`. Every field has a default.
