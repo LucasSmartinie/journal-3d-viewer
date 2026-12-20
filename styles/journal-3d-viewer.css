@@ -31,6 +31,38 @@
   max-height: 70vh;
 }
 
+/* Model window ("Abrir em janela"): the viewer fills the whole window body, no 16:9 strip. The min size also limits
+   resizing (ApplicationV2#setPosition clamps to the CSS min-width/min-height). */
+.journal-3d-viewer-window {
+  min-width: 320px;
+  min-height: 240px;
+}
+
+.journal-3d-viewer-window .window-content {
+  padding: 0;
+  overflow: hidden;
+}
+
+.journal-3d-viewer-window-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.journal-3d-viewer-window-body > .journal-3d-viewer-viewer {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.journal-3d-viewer-window-stage {
+  flex: 1;
+  height: auto;
+  min-height: 160px;
+  border-radius: 0;
+}
+
 /* Viewer of a 3D model page: the stage plus a corner toolbar on top of it. */
 .journal-3d-viewer-viewer {
   position: relative;

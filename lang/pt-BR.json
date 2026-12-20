@@ -48,6 +48,7 @@
       }
     },
     "Viewer": {
+      "OpenWindow": "Abrir em janela",
       "ResetView": "Resetar vista",
       "SaveInitialView": "Salvar vista atual como inicial",
       "ClearInitialView": "Voltar ao enquadramento automático",

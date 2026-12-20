@@ -96,3 +96,25 @@ export function resolveModeOptions(descriptors, raw) {
   }
   return out;
 }
+
+/**
+ * @typedef {object} AppliedMode
+ * @property {string} id Mode id.
+ * @property {Record<string, unknown>} options Resolved options (see resolveModeOptions).
+ */
+
+/**
+ * Whether a host must call `viewer.setMode` again on re-render: the page's mode id or any resolved
+ * option changed since the mode was last applied. Key order does not matter (options are flat).
+ * @param {AppliedMode | null} prev What was applied last (null: nothing yet).
+ * @param {AppliedMode} next What the page asks for now.
+ * @returns {boolean}
+ */
+export function modeChanged(prev, next) {
+  if (!prev || prev.id !== next.id) return true;
+  const a = prev.options ?? {};
+  const b = next.options ?? {};
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return true;
+  return keys.some((key) => !Object.hasOwn(b, key) || !Object.is(a[key], b[key]));
+}

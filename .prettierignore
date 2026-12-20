@@ -1,3 +1,7 @@
 dist/
 node_modules/
 package-lock.json
+# Prettier's Handlebars (Glimmer) parser rejects partials ({{> ...}}): these templates only include the shared
+# viewer partial (templates/viewer.hbs, which is still formatted). Keep them small.
+templates/model-page/view.hbs
+templates/model-window.hbs

@@ -6,7 +6,7 @@ Journal page (server, synced)          Model files (Data folder)
   system: src, mode, initialView, lighting       |
         |                                      |
 --------v---- each user's browser (local) -----v----------------------
-  Page sheet (src/foundry, ApplicationV2)
+  Page sheet / model window (src/foundry, ApplicationV2), each with a ViewerHost
         |  passes file URL, mode id + options, initial view (or null)
         v
   ModelViewer (src/core/viewer.js)  -- live camera state lives HERE
@@ -140,6 +140,25 @@ when visible; when one more needs a slot, the active viewer off screen the longe
 `onDeactivate` runs before the new `onActivate`); if every active one is visible, the request is blocked until a
 slot frees up or `loadHere()`. Camera snapshots are kept per key in memory only, vanish when Foundry reloads and
 are never written to a document (golden rule 1).
+
+### Viewer hosts (`src/foundry/viewer-host.js`)
+
+`ViewerHost` runs one viewer inside a Foundry app: its pool slot, the visibility observer, loading (progress,
+warnings, errors), the status overlay, context loss + reload, the move between browser windows, and applying a
+changed mode or mode options to an open viewer. It reads the data on every call through `data()` and never writes
+to a document: save/clear initial view stay in the app. Markup comes from the shared partial `templates/viewer.hbs`.
+
+| Host                                    | Pool key        | Takes its slot                         | Window moves                               |
+| --------------------------------------- | --------------- | -------------------------------------- | ------------------------------------------ |
+| `ModelPageSheet` (page in a journal)    | page uuid       | when visible (IntersectionObserver)    | `openDetachedWindow`/`closeDetachedWindow` |
+| `ModelWindow` ("Open in window", local) | `window:<uuid>` | at once, like "load here", when opened | `_onDetach`/`_onAttach`                    |
+
+`ModelWindow` (`src/foundry/model-window.js`): `HandlebarsApplicationMixin(ApplicationV2)`, resizable, one per page
+(id from the page uuid). It registers in `page.apps`, so Foundry re-renders it on page updates (same viewer and local
+camera while `src` is unchanged) and closes it when the page is deleted. Closing releases the slot and disposes the
+viewer. The constructor takes `{ page }` (live page) or `{ snapshot }` (a copy of the page data, for showing a model
+to players); only a window opened from the page may save or clear the initial view, and only for users who can edit
+the page.
 
 ## Page data (F1; spec in docs/work/f1-mvp-glb/spec.md)
 

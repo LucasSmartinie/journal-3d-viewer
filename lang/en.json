@@ -48,6 +48,7 @@
       }
     },
     "Viewer": {
+      "OpenWindow": "Open in window",
       "ResetView": "Reset view",
       "SaveInitialView": "Save current view as initial",
       "ClearInitialView": "Back to automatic framing",

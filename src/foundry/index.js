@@ -2,6 +2,7 @@ import { createCatalogs } from "../catalogs.js";
 import { MODULE_ID } from "./constants.js";
 import { MODEL_PAGE_TYPE, ModelPageData } from "./model-page-data.js";
 import { ModelPageSheet } from "./model-page-sheet.js";
+import { ViewerHost } from "./viewer-host.js";
 
 /**
  * Foundry integration layer. This is the ONLY folder allowed to touch Foundry globals
@@ -9,6 +10,7 @@ import { ModelPageSheet } from "./model-page-sheet.js";
  */
 const catalogs = createCatalogs();
 ModelPageSheet.catalogs = catalogs;
+ViewerHost.catalogs = catalogs;
 
 Hooks.once("init", () => {
   Object.assign(CONFIG.JournalEntryPage.dataModels, { [MODEL_PAGE_TYPE]: ModelPageData });
