@@ -5,3 +5,4 @@ package-lock.json
 # viewer partial (templates/viewer.hbs, which is still formatted). Keep them small.
 templates/model-page/view.hbs
 templates/model-window.hbs
+release/

@@ -6,3 +6,4 @@ coverage/
 .claude/settings.local.json
 *.log
 CLAUDE.local.md
+release/
