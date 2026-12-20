@@ -249,7 +249,12 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     const modes = ModelPageSheet.catalogs?.modes;
     if (modes && system && typeof system.mode === "string") {
       const mode = modes.get(system.mode) ?? modes.get("orbit");
-      system.modeOptions = resolveModeOptions(mode?.options, system.modeOptions);
+      // The sheet submits on change: right after the mode select changes, the form does not have the
+      // new mode's fields yet, so start from the saved options or they would be reset to defaults.
+      system.modeOptions = resolveModeOptions(mode?.options, {
+        ...this.document._source.system?.modeOptions,
+        ...system.modeOptions,
+      });
     }
     return submitData;
   }

@@ -53,3 +53,12 @@ Corrigido depois da rodada:
 - Trocar de modo não apaga mais as opções do outro modo (voltar para Turntable traz velocidade e eixo de volta).
 
 Falta: reteste desses quatro itens (build a partir do commit cac803d) e item 7 em Simple Worldbuilding e D&D 5e.
+
+## Rodada 2 (2026-12-19, via Claude no Chrome, mundos D&D 5e e Simple World-Building)
+
+Testes básicos (renderização, vazia, erro, botões, janela, mostrar ao jogador, 20 aberturas, WebGL) passaram nos dois
+mundos. Das correções da rodada 1, `.mtl` inexistente e eixo Z → Y passaram; Turntable → Órbita → Turntable falhou:
+a ficha salva a cada mudança e, no submit da troca de modo, o formulário ainda não tem os campos do novo modo, então
+gravava os padrões. Corrigido: as opções enviadas são juntadas às já salvas antes de resolver.
+
+Falta: reteste do Turntable → Órbita → Turntable (um mundo basta).
