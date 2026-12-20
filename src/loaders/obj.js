@@ -14,6 +14,9 @@ import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
  */
 
 /** MTL keys (lower case, as MTLLoader stores them) that hold a texture path. */
+/** Colour of an OBJ without materials (no .mtl, or one that could not be read): neutral gray, not white. */
+export const DEFAULT_OBJ_COLOR = 0x9a9a9a;
+
 const TEXTURE_KEYS = ["map_kd", "map_ks", "map_ke", "norm", "map_bump", "bump", "disp", "map_d"];
 
 /**
@@ -217,6 +220,7 @@ export const objLoader = {
     const mtlUrl = explicit || (mtllib ? folderOf(url) + mtllib.replace(/\\/g, "/") : "");
 
     const parser = new OBJLoader();
+    let hasMaterials = false;
     if (mtlUrl) {
       let mtlText = null;
       try {
@@ -234,9 +238,18 @@ export const objLoader = {
       }
       if (materials) parser.setMaterials(materials);
       else warnings.push({ code: "materialsMissing" });
+      hasMaterials = !!materials;
     }
 
     const object = parser.parse(text);
+    // OBJLoader's fallback material is white, which reads as "blown out" under the viewer's lights.
+    // It creates one material per mesh, so recolouring them touches nothing shared.
+    if (!hasMaterials) {
+      object.traverse((child) => {
+        const material = /** @type {any} */ (child).material;
+        for (const m of Array.isArray(material) ? material : [material]) m?.color?.setHex(DEFAULT_OBJ_COLOR);
+      });
+    }
     return { object, animations: [], warnings };
   },
 };

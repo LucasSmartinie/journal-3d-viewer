@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { ModelViewer } from "../../src/core/viewer.js";
 import { resolveModeOptions } from "../../src/core/mode-options.js";
 import { nextTurntableAngle, turntableMode } from "../../src/modes/turntable.js";
+import { orbitMode } from "../../src/modes/orbit.js";
 
 describe("nextTurntableAngle", () => {
   it("advances by speed * delta, in radians", () => {
@@ -222,6 +223,37 @@ describe("reset view zeroes the turntable spin", () => {
     viewer.mode.update(1);
     viewer.pivot.rotation.set(0.3, 0.4, 0.5);
     viewer.resetCamera();
+    expect(rotation(viewer)).toEqual({ x: 0, y: 0, z: 0 });
+    viewer.dispose();
+  });
+});
+
+describe("switching mode or axis leaves no tilt", () => {
+  const opts = (raw) => resolveModeOptions(turntableMode.options, raw);
+
+  it("a new axis zeroes the other axes and keeps its own angle", () => {
+    const viewer = viewerWithTurntable({ speed: 90, axis: "z" });
+    viewer.mode.update(1);
+    expect(viewer.pivot.rotation.z).not.toBe(0);
+    viewer.pivot.rotation.y = 0.4;
+    viewer.setMode(turntableMode, opts({ speed: 90, axis: "y" }));
+    expect(rotation(viewer)).toEqual({ x: 0, y: 0.4, z: 0 });
+    viewer.dispose();
+  });
+
+  it("new options of the same axis keep the current angle (no jump)", () => {
+    const viewer = viewerWithTurntable({ speed: 90, axis: "y" });
+    viewer.mode.update(1);
+    const angle = viewer.pivot.rotation.y;
+    viewer.setMode(turntableMode, opts({ speed: 30, axis: "y" }));
+    expect(viewer.pivot.rotation.y).toBeCloseTo(angle);
+    viewer.dispose();
+  });
+
+  it("another mode starts from an upright model", () => {
+    const viewer = viewerWithTurntable({ speed: 90, axis: "x" });
+    viewer.mode.update(1);
+    viewer.setMode(orbitMode, {});
     expect(rotation(viewer)).toEqual({ x: 0, y: 0, z: 0 });
     viewer.dispose();
   });

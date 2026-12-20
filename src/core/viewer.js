@@ -74,6 +74,10 @@ export class ModelViewer {
   /** Increases whenever the render loop restarts, so a frame of an old loop stops itself. */
   #loopId = 0;
 
+  /** Display mode definition last attached, to tell a new mode from new options of the same one. */
+  /** @type {DisplayMode | null} */
+  #modeDef = null;
+
   /**
    * @param {HTMLElement} container
    * @param {ViewerOptions} [options]
@@ -273,12 +277,16 @@ export class ModelViewer {
   }
 
   /**
-   * Switches display mode. The previous mode is detached first.
+   * Switches display mode. The previous mode is detached first. A different mode starts from an upright
+   * model (a turntable spinning on X or Z would otherwise leave it tilted); re-attaching the same mode
+   * with new options keeps the pivot, so the spin does not jump.
    * @param {DisplayMode} mode
    * @param {Record<string, unknown>} [options]
    */
   setMode(mode, options = {}) {
     this.mode?.detach();
+    if (this.#modeDef && this.#modeDef !== mode) this.pivot.rotation.set(0, 0, 0);
+    this.#modeDef = mode;
     this.mode = mode.attach({
       camera: this.camera,
       domElement: this.renderer.domElement,

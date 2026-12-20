@@ -93,8 +93,10 @@ label }]`). `label`, `hint` and choice labels are translation keys; the core and
 passes `resolveModeOptions(mode.options, system.modeOptions)` (`src/core/mode-options.js`) to `setMode`: missing or
 invalid values become the default, numbers are converted and clamped to `min`/`max`, unknown choices become the
 default and keys the mode does not declare are dropped. A mode without `options` gets `{}`, and should still tolerate
-missing options when called directly. The edit sheet saves the resolved options of the selected mode, replacing the
-whole `modeOptions` object, so switching modes leaves no stale keys. A saved `mode` id that is not registered falls
+missing options when called directly. The edit sheet saves the resolved options of the selected mode merged into
+`modeOptions`, so another mode's options stay saved and come back when the GM switches back to it. Keys are shared
+across modes; each mode only reads the keys it declares. `setMode` with a different mode puts the pivot back upright;
+the same mode with new options keeps it. A saved `mode` id that is not registered falls
 back to `orbit` when the page is read.
 
 ### Lighting preset (`src/lighting/*.js`)

@@ -3,6 +3,7 @@ import { ImageLoader } from "three";
 import {
   findMtllib,
   objLoader,
+  DEFAULT_OBJ_COLOR,
   resolveTextureUrl,
   slugifyFileName,
   textureCandidates,
@@ -211,6 +212,8 @@ describe("objLoader.load", () => {
 
     expect(result.warnings).toContainEqual(expect.objectContaining({ code: "materialsMissing" }));
     expect(meshesOf(result.object).length).toBeGreaterThan(0);
+    // Neutral gray, not OBJLoader's white fallback.
+    expect(firstMaterial(meshesOf(result.object)[0]).color.getHex()).toBe(DEFAULT_OBJ_COLOR);
   });
 
   it("empty mtl uses the OBJ's mtllib from the OBJ's folder", async () => {

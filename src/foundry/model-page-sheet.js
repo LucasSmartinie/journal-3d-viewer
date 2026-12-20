@@ -229,9 +229,9 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
    * Rejects a model file the page cannot show (or a material file that is not a .mtl) with a short translated message (the data model would
    * reject it too, but its error lists the whole field path) and puts the field back to the saved file.
    *
-   * Saves the mode options already resolved against the submitted mode, replacing the whole
-   * `modeOptions` object: an ObjectField update merges keys, so switching modes would otherwise keep
-   * the previous mode's options. Unknown mode ids are resolved as orbit, like the read view.
+   * Saves the mode options already resolved against the submitted mode. The ObjectField update merges
+   * keys, so the options of another mode stay saved: switching turntable -> orbit -> turntable brings
+   * back the speed and axis the GM chose. Unknown mode ids are resolved as orbit, like the read view.
    * @param {SubmitEvent} event
    * @param {HTMLFormElement} form
    * @param {any} formData
@@ -249,8 +249,7 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     const modes = ModelPageSheet.catalogs?.modes;
     if (modes && system && typeof system.mode === "string") {
       const mode = modes.get(system.mode) ?? modes.get("orbit");
-      const resolved = resolveModeOptions(mode?.options, system.modeOptions);
-      system.modeOptions = foundry.data.operators.ForcedReplacement.create(resolved);
+      system.modeOptions = resolveModeOptions(mode?.options, system.modeOptions);
     }
     return submitData;
   }

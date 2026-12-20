@@ -77,6 +77,8 @@ export const turntableMode = {
     const speed = options.direction === "cw" ? -magnitude : magnitude;
     const axis = AXES[/** @type {keyof typeof AXES} */ (String(options.axis))] ?? "y";
     let dragging = false;
+    // Only the chosen axis spins: switching axis leaves no tilt from the previous one.
+    for (const other of Object.values(AXES)) if (other !== axis) pivot.rotation[other] = 0;
 
     const controls = new OrbitControls(camera, domElement);
     // Share the viewer's vector (not a copy) so framing and reset move the orbit centre too.

@@ -90,6 +90,9 @@ export class ViewerHost {
   /** `src` being downloaded right now ("" when nothing is loading). */
   #loadingSrc = "";
 
+  /** Material file (`mtl`) asked for in the last load, so a new one reloads the model in place. */
+  #loadMtl = "";
+
   /**
    * Last failed load. While the data keeps this `src`, the error stays on screen and the file is not
    * fetched again on every journal re-render; choosing another file, or reopening the host, retries.
@@ -200,6 +203,12 @@ export class ViewerHost {
       this.#viewer.mount(/** @type {HTMLElement} */ (stage));
       this.#viewer.setInitialView(this.#data()?.initialView ?? null);
       this.#applyMode(this.#viewer);
+      // Same model file with another material file: load it again in the same viewer, on the camera
+      // this user has now (the warning line follows the new result).
+      if ((this.#data()?.mtl ?? "") !== this.#loadMtl) {
+        if (this.#loadedSrc) this.#restoreCamera = this.#viewer.getLocalCamera();
+        this.#loadModel(src);
+      }
     } else if (registering && this.#config.loadOnRegister) {
       // The user just asked to see it: take a slot like "Carregar aqui" (onActivate starts the viewer).
       slot.loadHere();
@@ -509,6 +518,7 @@ export class ViewerHost {
     if (!viewer) return;
     const token = ++this.#loadToken;
     this.#loadingSrc = src;
+    this.#loadMtl = this.#data()?.mtl ?? "";
     this.#warnings = [];
     this.#progress = null;
     const loader = ViewerHost.catalogs?.loaders.findForPath(src);
@@ -518,7 +528,7 @@ export class ViewerHost {
     }
     try {
       const { object, warnings } = await loader.load(src, {
-        mtl: this.#data()?.mtl || undefined,
+        mtl: this.#loadMtl || undefined,
         onProgress: (/** @type {number} */ loaded, /** @type {number} */ total) =>
           this.#onProgress(token, loaded, total),
       });
@@ -657,6 +667,7 @@ export class ViewerHost {
     this.#viewer = null;
     this.#loadedSrc = "";
     this.#loadingSrc = "";
+    this.#loadMtl = "";
     this.#contextLost = false;
     this.#restoreCamera = null;
     this.#warnings = [];
