@@ -42,7 +42,8 @@ na mesma pasta, e um `.glb` acima de 50 MB.
 
 ## Rodada 1 (2026-12-19, via Claude no Chrome, mundo CSB)
 
-Passou: 1, 4, 5, 7 (só CSB), 8; 2 e 3 com os ajustes abaixo. 6 só parcial (janela destacada ficou escondida).
+Passou: 1, 4, 5, 6, 7 (só CSB), 8; 2 e 3 com os ajustes abaixo. O item 6 foi conferido com a janela destacada
+visível; o buffer 1×1 visto antes era efeito da janela escondida, não bug.
 
 Corrigido depois da rodada:
 
@@ -51,4 +52,4 @@ Corrigido depois da rodada:
 - Turntable: trocar de eixo ou de modo não deixa inclinação acumulada.
 - Trocar de modo não apaga mais as opções do outro modo (voltar para Turntable traz velocidade e eixo de volta).
 
-Falta: reteste desses quatro itens, item 6 com a janela destacada visível, item 7 em Simple Worldbuilding e D&D 5e.
+Falta: reteste desses quatro itens (build a partir do commit cac803d) e item 7 em Simple Worldbuilding e D&D 5e.
