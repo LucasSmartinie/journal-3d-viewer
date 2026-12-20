@@ -7,11 +7,15 @@ receberam e quantos falharam. Ver "Janela do modelo e Mostrar aos jogadores" na 
 
 **Blocked by:** 13 (Janela do modelo)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Query `journal-3d-viewer.showModel` em `CONFIG.queries` (no `init`); payload puro montado e validado por
+- [x] Query `journal-3d-viewer.showModel` em `CONFIG.queries` (no `init`); payload puro montado e validado por
       funções testadas (só os campos da spec; nada de câmera).
-- [ ] Receptor recusa remetente que não é GM; abre ou atualiza a janela (mantém **local camera** se o arquivo for o
+- [x] Receptor recusa remetente que não é GM; abre ou atualiza a janela (mantém **local camera** se o arquivo for o
       mesmo).
-- [ ] Diálogo DialogV2 com "Todos os conectados" + caixa por jogador conectado; aviso de resultado.
-- [ ] Ícone visível só para `user.isGM`. Chaves i18n; `npm run check` verde.
+- [x] Diálogo DialogV2 com "Todos os conectados" + caixa por jogador conectado; aviso de resultado.
+- [x] Ícone visível só para `user.isGM`. Chaves i18n; `npm run check` verde.
+
+## Comments
+
+- 2026-12-19: implementado no branch `feat/f2-obj-turntable-robustez` (testes antes, depois a implementação; reviewer por lote). Checagens que só o Foundry mostra ficam no ticket 15 (gate G2).

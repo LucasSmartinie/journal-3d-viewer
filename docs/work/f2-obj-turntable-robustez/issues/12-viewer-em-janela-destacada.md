@@ -6,12 +6,16 @@ mesmo. Ver "Viewer em janela destacada" na [spec do F2](../spec.md).
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `ModelViewer` usa rAF/cancel, `ResizeObserver`, `IntersectionObserver` e `devicePixelRatio` da janela do
+- [x] `ModelViewer` usa rAF/cancel, `ResizeObserver`, `IntersectionObserver` e `devicePixelRatio` da janela do
       container (fallback `globalThis`); testes com janelas falsas.
-- [ ] `mount()` num container de outra janela, ou o método público de aviso, refaz laço e observadores na janela
+- [x] `mount()` num container de outra janela, ou o método público de aviso, refaz laço e observadores na janela
       nova sem recarregar o modelo e mantendo a **local camera**; testes.
-- [ ] `src/foundry` escuta `openDetachedWindow`/`closeDetachedWindow` e as fichas com viewer se refazem
+- [x] `src/foundry` escuta `openDetachedWindow`/`closeDetachedWindow` e as fichas com viewer se refazem
       (incluindo o observador de visibilidade das vagas).
-- [ ] `npm run check` verde. Checagem manual na lista do G2.
+- [x] `npm run check` verde. Checagem manual na lista do G2.
+
+## Comments
+
+- 2026-12-19: implementado no branch `feat/f2-obj-turntable-robustez` (testes antes, depois a implementação; reviewer por lote). Checagens que só o Foundry mostra ficam no ticket 15 (gate G2).

@@ -29,3 +29,8 @@ _Avoid_: canvas, player, preview
 **Active viewer** (pt-BR: _visualizador ativo_):
 A **viewer** that currently holds a WebGL context; a client keeps at most a fixed number of them at once.
 _Avoid_: open viewer, loaded viewer
+
+**Model window** (pt-BR: _janela do modelo_):
+A resizable window that shows only the **viewer** of one **3D model page**, opened by a user for themselves ("open
+in window") or by a GM for chosen players ("show to players"). Each user keeps their own **local camera** in it.
+_Avoid_: popout, model popup, share window
