@@ -42,7 +42,7 @@
         "Label": "Órbita"
       },
       "Turntable": {
-        "Label": "Turntable",
+        "Label": "Giratório (turntable)",
         "Speed": "Velocidade (graus por segundo)",
         "Direction": "Sentido",
         "DirectionCcw": "Anti-horário",
@@ -69,7 +69,7 @@
     },
     "Viewer": {
       "OpenWindow": "Abrir em janela",
-      "ResetView": "Resetar vista",
+      "ResetView": "Redefinir vista",
       "SaveInitialView": "Salvar vista atual como inicial",
       "ClearInitialView": "Voltar ao enquadramento automático",
       "InitialViewSaved": "Vista inicial salva",

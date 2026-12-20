@@ -6,6 +6,15 @@ const en = load("en");
 const ptBR = load("pt-BR");
 const TYPE = "journal-3d-viewer.model";
 
+/** @returns {[string[], unknown][]} key segments and value of every leaf (keys may contain dots) */
+function leaves(obj, prefix = []) {
+  return Object.entries(obj).flatMap(([key, value]) =>
+    value && typeof value === "object" ? leaves(value, [...prefix, key]) : [[[...prefix, key], value]],
+  );
+}
+
+const byPath = (obj, segments) => segments.reduce((node, key) => node?.[key], obj);
+
 /** @returns {string[]} dotted paths of every leaf key */
 function keyPaths(obj, prefix = "") {
   return Object.entries(obj).flatMap(([key, value]) => {
@@ -77,6 +86,58 @@ describe("i18n", () => {
       "JOURNAL3D.Page.Mtl.Invalid",
       "JOURNAL3D.Viewer.Warning.MaterialsMissing",
       "JOURNAL3D.Viewer.Warning.TexturesMissing",
+    ];
+    for (const key of keys) {
+      for (const [lang, data] of [
+        ["en", en],
+        ["pt-BR", ptBR],
+      ]) {
+        const value = lookup(data, key);
+        expect(typeof value === "string" && value.trim().length > 0, `${key} in ${lang}`).toBe(true);
+      }
+    }
+  });
+
+  it("no string is empty in either language (F3 ticket 10)", () => {
+    for (const [lang, data] of [
+      ["en", en],
+      ["pt-BR", ptBR],
+    ]) {
+      for (const [segments, value] of leaves(data)) {
+        expect(typeof value === "string" && value.trim().length > 0, `${segments.join(".")} in ${lang}`).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it("every key has the same {placeholders} in both languages (F3 ticket 10)", () => {
+    const placeholders = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const [segments, value] of leaves(en)) {
+      expect(placeholders(byPath(ptBR, segments)), segments.join(".")).toEqual(placeholders(value));
+    }
+  });
+
+  it("pt-BR uses Foundry's wording for reset and explains the turntable name (F3 ticket 10)", () => {
+    const lookup = (obj, path) => path.split(".").reduce((node, key) => node?.[key], obj);
+    expect(lookup(ptBR, "JOURNAL3D.Viewer.ResetView")).toBe("Redefinir vista");
+    expect(lookup(ptBR, "JOURNAL3D.Mode.Turntable.Label")).toBe("Giratório (turntable)");
+    expect(lookup(en, "JOURNAL3D.Mode.Turntable.Label")).toBe("Turntable");
+  });
+
+  it("has the background, lighting and settings strings in both languages (F3)", () => {
+    const lookup = (obj, path) => path.split(".").reduce((node, key) => node?.[key], obj);
+    const keys = [
+      "JOURNAL3D.Page.Background.Transparent",
+      "JOURNAL3D.Page.Background.Color",
+      "JOURNAL3D.Page.Lighting.Label",
+      "JOURNAL3D.Lighting.Studio.Label",
+      "JOURNAL3D.Lighting.Soft.Label",
+      "JOURNAL3D.Lighting.Dramatic.Label",
+      "JOURNAL3D.Settings.MaxActiveViewers.Name",
+      "JOURNAL3D.Settings.RenderQuality.Name",
+      "JOURNAL3D.Settings.RenderQuality.Quality",
+      "JOURNAL3D.Settings.RenderQuality.Performance",
     ];
     for (const key of keys) {
       for (const [lang, data] of [
