@@ -35,6 +35,7 @@ import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
 /**
  * @typedef {object} LightingPreset
  * @property {string} id
+ * @property {string} [label] Translation key of the preset name (the edit sheet shows the id without it).
  * @property {(ctx: LightingContext) => { dispose: () => void }} apply Adds lights/environment to the
  *   scene; the returned `dispose()` removes and frees everything `apply()` created.
  */
@@ -43,6 +44,8 @@ import { DEFAULT_CAMERA, frameBox, normalizeCamera } from "./framing.js";
  * @typedef {object} ViewerOptions
  * @property {(canvas?: HTMLCanvasElement) => THREE.WebGLRenderer} [createRenderer] Injected in tests.
  * @property {string} [background] CSS colour; omit for transparent.
+ * @property {boolean} [antialias] Antialiasing of the default renderer (default true).
+ * @property {number} [maxPixelRatio] Highest device pixel ratio rendered (default 2).
  * @property {LightingPreset} [lighting] Lighting plug-in; omitted = no lights (the host picks one).
  * @property {unknown} [initialView] Initial view saved on the page; null/omitted = automatic framing.
  * @property {() => void} [onContextLost] Called when the browser drops the WebGL context (not when
@@ -74,6 +77,9 @@ export class ModelViewer {
   /** Increases whenever the render loop restarts, so a frame of an old loop stops itself. */
   #loopId = 0;
 
+  /** Highest device pixel ratio rendered (ViewerOptions.maxPixelRatio). */
+  #maxPixelRatio = 2;
+
   /** Display mode definition last attached, to tell a new mode from new options of the same one. */
   /** @type {DisplayMode | null} */
   #modeDef = null;
@@ -92,9 +98,12 @@ export class ModelViewer {
 
     const createRenderer =
       options.createRenderer ??
-      (() => new THREE.WebGLRenderer({ antialias: true, alpha: !options.background }));
+      // Always with alpha, so a background colour can be removed later without a new renderer.
+      (() => new THREE.WebGLRenderer({ antialias: options.antialias ?? true, alpha: true }));
+    this.#maxPixelRatio = options.maxPixelRatio ?? 2;
     this.renderer = createRenderer();
-    this.renderer.setPixelRatio(Math.min(this.#win.devicePixelRatio ?? 1, 2));
+    this.renderer.setPixelRatio(Math.min(this.#win.devicePixelRatio ?? 1, this.#maxPixelRatio));
+    // A new renderer with alpha already clears to transparent; only a colour needs setting.
     if (options.background) this.renderer.setClearColor(options.background, 1);
     container.append(this.renderer.domElement);
 
@@ -104,13 +113,14 @@ export class ModelViewer {
     this.pivot = new THREE.Group();
     this.scene.add(this.pivot);
     /** @type {{ dispose: () => void } | null} */
-    this.lighting = options.lighting?.apply({ scene: this.scene, renderer: this.renderer }) ?? null;
+    this.lighting = null;
+    this.disposed = false;
+    this.setLighting(options.lighting ?? null);
 
     this.timer = new THREE.Timer();
     /** @type {ModeInstance | null} */
     this.mode = null;
     this.visible = true;
-    this.disposed = false;
     /**
      * True once the browser dropped the WebGL context. The render loop stops at its next frame;
      * the camera stays readable so the host can recreate the viewer on the same view.
@@ -197,7 +207,7 @@ export class ModelViewer {
     this.#win.cancelAnimationFrame?.(this.frame);
     this.container = container;
     this.#win = windowOf(container);
-    this.renderer.setPixelRatio(Math.min(this.#win.devicePixelRatio ?? 1, 2));
+    this.renderer.setPixelRatio(Math.min(this.#win.devicePixelRatio ?? 1, this.#maxPixelRatio));
     this.visible = true;
     this.#observe();
     if (!this.contextLost) this.#loop();
@@ -274,6 +284,28 @@ export class ModelViewer {
    */
   setInitialView(view) {
     this.initialView = view ? normalizeCamera(view) : null;
+  }
+
+  /**
+   * Changes the background behind the model: a CSS colour is drawn opaque, empty is transparent (the
+   * page shows through). Does not touch the camera, the model or the lights.
+   * @param {string} [color]
+   */
+  setBackground(color) {
+    if (this.disposed) return;
+    if (color) this.renderer.setClearColor(color, 1);
+    else this.renderer.setClearColor(0x000000, 0);
+  }
+
+  /**
+   * Replaces the lighting preset: the current one removes everything it added, then the new one is
+   * applied to the same scene. `null` leaves the scene without lights. Does not touch the camera or the model.
+   * @param {LightingPreset | null} preset
+   */
+  setLighting(preset) {
+    if (this.disposed) return;
+    this.lighting?.dispose();
+    this.lighting = preset?.apply({ scene: this.scene, renderer: this.renderer }) ?? null;
   }
 
   /**

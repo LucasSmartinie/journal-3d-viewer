@@ -26,6 +26,15 @@
         "Label": "Modo de exibição",
         "Hint": "Como os leitores veem o modelo. Os campos abaixo são as opções do modo escolhido."
       },
+      "Lighting": {
+        "Label": "Iluminação",
+        "Hint": "Estúdio serve para a maioria dos modelos. Suave não tem reflexos, bom para modelos low-poly ou de cor chapada. Dramática tem uma luz lateral forte; experimente com fundo escuro."
+      },
+      "Background": {
+        "Transparent": "Fundo transparente",
+        "TransparentHint": "O modelo fica direto sobre a página do diário. Desmarque para escolher uma cor sólida.",
+        "Color": "Cor de fundo"
+      },
       "InitialViewClearedBySrc": "O arquivo do modelo mudou, então a vista inicial foi removida. A página agora usa o enquadramento automático."
     },
     "Mode": {
@@ -45,6 +54,17 @@
         "AxisZ": "Z",
         "AllowDrag": "Jogadores podem arrastar",
         "AllowDragHint": "Arrastar gira a vista e pausa o giro, que volta ao soltar. A roda sempre dá zoom."
+      }
+    },
+    "Lighting": {
+      "Studio": {
+        "Label": "Estúdio"
+      },
+      "Soft": {
+        "Label": "Suave"
+      },
+      "Dramatic": {
+        "Label": "Dramática"
       }
     },
     "Viewer": {
@@ -85,6 +105,18 @@
       "Shown": "Modelo mostrado para {count} jogador(es).",
       "Failed": "{count} jogador(es) não receberam o modelo (offline, sem resposta ou recusaram).",
       "Error": "Não foi possível mostrar o modelo aos jogadores. Veja o console (F12) para detalhes."
+    },
+    "Settings": {
+      "MaxActiveViewers": {
+        "Name": "Máximo de modelos 3D ligados",
+        "Hint": "Quantos modelos 3D este navegador mantém ligados ao mesmo tempo, somando todos os diários e janelas. Diminua em computadores fracos; aumente se a sua placa de vídeo aguentar. Os outros religam quando você rola até eles."
+      },
+      "RenderQuality": {
+        "Name": "Qualidade gráfica",
+        "Hint": "Desempenho desliga o antialiasing e renderiza na resolução normal, para computadores fracos.",
+        "Quality": "Qualidade",
+        "Performance": "Desempenho"
+      }
     }
   }
 }

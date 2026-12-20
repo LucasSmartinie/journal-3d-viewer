@@ -60,4 +60,51 @@ describe("ModelViewer background", () => {
     expect(created[0].setClearColor).toHaveBeenCalledWith("#123456", 1);
     viewer.dispose();
   });
+
+  it("the renderer is created with alpha even with a background colour, so the colour can be removed later", () => {
+    const viewer = new ModelViewer(fakeContainer(), { lighting: noLighting, background: "#123456" });
+
+    expect(created[0].params).toMatchObject({ alpha: true });
+    viewer.dispose();
+  });
+
+  it("setBackground(colour) on an open viewer sets an opaque clear colour", () => {
+    const viewer = new ModelViewer(fakeContainer(), { lighting: noLighting });
+
+    viewer.setBackground("#abcdef");
+
+    expect(created[0].setClearColor).toHaveBeenLastCalledWith("#abcdef", 1);
+    viewer.dispose();
+  });
+
+  it("setBackground('') makes the canvas transparent again", () => {
+    const viewer = new ModelViewer(fakeContainer(), { lighting: noLighting, background: "#123456" });
+
+    viewer.setBackground("");
+
+    expect(created[0].setClearColor).toHaveBeenLastCalledWith(0x000000, 0);
+    viewer.dispose();
+  });
+
+  it("setBackground does not move the local camera or rebuild the renderer", () => {
+    const viewer = new ModelViewer(fakeContainer(), { lighting: noLighting });
+    viewer.setLocalCamera({ position: { x: 4, y: 5, z: 6 }, target: { x: 1, y: 0, z: 0 }, fov: 30 });
+    const before = viewer.getLocalCamera();
+
+    viewer.setBackground("#101010");
+
+    expect(viewer.getLocalCamera()).toEqual(before);
+    expect(created).toHaveLength(1);
+    viewer.dispose();
+  });
+
+  it("setBackground after dispose does nothing", () => {
+    const viewer = new ModelViewer(fakeContainer(), { lighting: noLighting });
+    viewer.dispose();
+    const calls = created[0].setClearColor.mock.calls.length;
+
+    viewer.setBackground("#101010");
+
+    expect(created[0].setClearColor.mock.calls.length).toBe(calls);
+  });
 });

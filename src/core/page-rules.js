@@ -19,6 +19,40 @@ export const PAGE_DEFAULTS = Object.freeze({
   lighting: "studio",
 });
 
+/** Solid background used when the GM unticks "transparent background" without choosing a colour. */
+export const DEFAULT_SOLID_BACKGROUND = "#202020";
+
+const HEX_COLOUR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/**
+ * A page background colour as `#rrggbb` in lower case. Accepts `#rgb` and `#rrggbb` (any case, surrounding
+ * spaces ignored); anything else is not a colour.
+ *
+ * @param {unknown} value
+ * @returns {string | null} The normalized colour, or null when the value is not a hex colour.
+ */
+export function normalizeBackgroundColor(value) {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!HEX_COLOUR.test(text)) return null;
+  const hex = text.slice(1).toLowerCase();
+  if (hex.length === 6) return `#${hex}`;
+  return `#${[...hex].map((c) => c + c).join("")}`;
+}
+
+/**
+ * The `background` the edit view saves. Transparent (the default, DECISIONS #14) is an empty string;
+ * otherwise the chosen colour, normalized. A colour that cannot be read keeps the previous colour, or
+ * falls back to a neutral dark grey.
+ *
+ * @param {{ transparent: unknown, color: unknown, previous: unknown }} submitted
+ * @returns {string}
+ */
+export function resolveBackgroundSubmit({ transparent, color, previous }) {
+  if (transparent) return "";
+  return normalizeBackgroundColor(color) ?? normalizeBackgroundColor(previous) ?? DEFAULT_SOLID_BACKGROUND;
+}
+
 /**
  * @typedef {{ src?: unknown, initialView?: unknown }} ModelPageSystem
  */

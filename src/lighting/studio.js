@@ -22,6 +22,7 @@ const ENVIRONMENT_SIGMA = 0.04;
 export function createStudioPreset({ createPmrem = (renderer) => new THREE.PMREMGenerator(renderer) } = {}) {
   return {
     id: "studio",
+    label: "JOURNAL3D.Lighting.Studio.Label",
     apply({ scene, renderer }) {
       const room = new RoomEnvironment();
       const pmrem = createPmrem(renderer);

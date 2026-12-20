@@ -71,4 +71,40 @@
     {{/each}}
   {{/if}}
 
+  {{#if lightingSelect}}
+    {{! Lighting: every registered preset (LightingPreset.label, or the id). }}
+    <div class="form-group">
+      <label for="{{lightingSelect.id}}">{{localize "JOURNAL3D.Page.Lighting.Label"}}</label>
+      <div class="form-fields">
+        <select id="{{lightingSelect.id}}" name="system.lighting">
+          {{selectOptions lightingSelect.choices}}
+        </select>
+      </div>
+      <p class="hint">{{localize "JOURNAL3D.Page.Lighting.Hint"}}</p>
+    </div>
+  {{/if}}
+
+  {{#with backgroundFields}}
+    {{! Background: transparent (empty system.background, the default) or a solid colour. The box is not a page field. }}
+    <div class="form-group">
+      <label for="{{transparentId}}">{{localize "JOURNAL3D.Page.Background.Transparent"}}</label>
+      <div class="form-fields">
+        <input type="checkbox" id="{{transparentId}}" name="{{transparentName}}" {{checked transparent}} />
+      </div>
+      <p class="hint">{{localize "JOURNAL3D.Page.Background.TransparentHint"}}</p>
+    </div>
+    <div class="form-group">
+      <label for="{{colorId}}">{{localize "JOURNAL3D.Page.Background.Color"}}</label>
+      <div class="form-fields">
+        <color-picker
+          id="{{colorId}}"
+          name="system.background"
+          value="{{color}}"
+          placeholder="{{placeholder}}"
+          {{disabled transparent}}
+        ></color-picker>
+      </div>
+    </div>
+  {{/with}}
+
 </section>

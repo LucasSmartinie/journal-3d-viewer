@@ -1,6 +1,8 @@
 import { createLoaderRegistry, createRegistry } from "./core/registry.js";
 import { gltfLoader } from "./loaders/gltf.js";
 import { objLoader } from "./loaders/obj.js";
+import { dramaticLighting } from "./lighting/dramatic.js";
+import { softLighting } from "./lighting/soft.js";
 import { studioLighting } from "./lighting/studio.js";
 import { orbitMode } from "./modes/orbit.js";
 import { turntableMode } from "./modes/turntable.js";
@@ -23,6 +25,8 @@ export function createCatalogs() {
   /** @type {ReturnType<typeof createRegistry<import("./core/viewer.js").LightingPreset>>} */
   const lighting = createRegistry("lighting");
   lighting.register(studioLighting);
+  lighting.register(softLighting);
+  lighting.register(dramaticLighting);
 
   return { loaders, modes, lighting };
 }

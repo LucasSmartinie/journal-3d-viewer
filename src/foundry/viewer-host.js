@@ -9,6 +9,7 @@ import {
 import { ModelViewer } from "../core/viewer.js";
 import { activeViewers } from "./active-viewers.js";
 import { MODULE_ID } from "./constants.js";
+import { configuredRenderOptions } from "./settings.js";
 
 /** Handlebars partial with the viewer markup (stage, status, warning line, toolbar), shared by every host. */
 export const VIEWER_PARTIAL = `modules/${MODULE_ID}/templates/viewer.hbs`;
@@ -149,6 +150,12 @@ export class ViewerHost {
    */
   #appliedMode = null;
 
+  /** Background colour last given to the viewer ("" = transparent), so a changed one reaches it. */
+  #appliedBackground = "";
+
+  /** Id of the lighting preset the viewer runs, so a changed one reaches it. */
+  #appliedLighting = "";
+
   /** @param {ViewerHostConfig} config */
   constructor(config) {
     this.#config = config;
@@ -203,6 +210,7 @@ export class ViewerHost {
       this.#viewer.mount(/** @type {HTMLElement} */ (stage));
       this.#viewer.setInitialView(this.#data()?.initialView ?? null);
       this.#applyMode(this.#viewer);
+      this.#applyLook(this.#viewer);
       // Same model file with another material file: load it again in the same viewer, on the camera
       // this user has now (the warning line follows the new result).
       if ((this.#data()?.mtl ?? "") !== this.#loadMtl) {
@@ -228,7 +236,7 @@ export class ViewerHost {
    */
   #ensureSlot() {
     if (this.#slot && this.#slot.state !== "released") return this.#slot;
-    this.#slot = activeViewers.register(this.#config.key(), {
+    this.#slot = activeViewers().register(this.#config.key(), {
       onActivate: (snapshot) => this.#onActivate(snapshot),
       onDeactivate: () => this.#onDeactivate(),
       onBlock: () => this.renderStatus(),
@@ -484,6 +492,34 @@ export class ViewerHost {
   }
 
   /**
+   * Gives the viewer the data's background when it differs from the one it shows, so saving the edit
+   * view reaches open viewers at once. Never reloads the model or moves the local camera.
+   * @param {ModelViewer} viewer
+   */
+  #applyLook(viewer) {
+    const background = this.#data()?.background ?? "";
+    if (background !== this.#appliedBackground) {
+      viewer.setBackground(background);
+      this.#appliedBackground = background;
+    }
+    const lighting = this.#lightingPreset();
+    if ((lighting?.id ?? "") !== this.#appliedLighting) {
+      viewer.setLighting(lighting);
+      this.#appliedLighting = lighting?.id ?? "";
+    }
+  }
+
+  /**
+   * The data's lighting preset; unknown ids (a preset from a module that is no longer active) fall back
+   * to the default.
+   * @returns {import("../core/viewer.js").LightingPreset | null}
+   */
+  #lightingPreset() {
+    const presets = ViewerHost.catalogs?.lighting;
+    return presets?.get(this.#data()?.lighting ?? "") ?? presets?.get("studio") ?? null;
+  }
+
+  /**
    * Creates the viewer and loads the model. Only while this host holds an active slot.
    * @param {HTMLElement} stage
    * @param {import("../core/framing.js").CameraState | null} camera Local camera to restore once loaded.
@@ -491,10 +527,9 @@ export class ViewerHost {
   #startViewer(stage, camera) {
     const data = this.#data();
     if (!data) return;
-    const presets = ViewerHost.catalogs?.lighting;
-    // Unknown ids (preset from a module that is no longer active) fall back to the default.
-    const lighting = presets?.get(data.lighting ?? "") ?? presets?.get("studio");
+    const lighting = this.#lightingPreset() ?? undefined;
     const viewer = new ModelViewer(stage, {
+      ...configuredRenderOptions(),
       initialView: data.initialView ?? null,
       background: data.background || undefined,
       lighting,
@@ -505,6 +540,8 @@ export class ViewerHost {
       },
     });
     this.#viewer = viewer;
+    this.#appliedBackground = data.background ?? "";
+    this.#appliedLighting = lighting?.id ?? "";
     this.#contextLost = false;
     this.#restoreCamera = camera;
     this.#appliedMode = null;

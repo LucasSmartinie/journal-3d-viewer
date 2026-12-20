@@ -1,7 +1,9 @@
 import { resolveModeOptions } from "../core/mode-options.js";
 import {
+  DEFAULT_SOLID_BACKGROUND,
   formatMegabytes,
   isLargeModel,
+  resolveBackgroundSubmit,
   usesMaterialFile,
   validateModelSrc,
   validateMtlPath,
@@ -15,6 +17,9 @@ import { VIEWER_PARTIAL, ViewerHost } from "./viewer-host.js";
 const { JournalEntryPageHandlebarsSheet } = foundry.applications.sheets.journal;
 
 const TEMPLATES = `modules/${MODULE_ID}/templates/model-page`;
+
+/** Name of the edit view's "transparent background" box: not a page field, read and dropped on submit. */
+const TRANSPARENT_FIELD = "journal3dTransparentBackground";
 
 /** How long the edit view waits for the model file's size before rendering without it. */
 const SIZE_TIMEOUT_MS = 3000;
@@ -157,7 +162,39 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       context.showMtl = usesMaterialFile(this.document._source.system?.src);
       await this.#prepareSizeWarning(context);
       this.#prepareModeContext(context);
+      this.#prepareLookContext(context);
     }
+  }
+
+  /**
+   * The edit view's background fields ("transparent", the default, and the colour, disabled while the
+   * background is transparent) and the lighting select.
+   * @param {Record<string, any>} context
+   */
+  #prepareLookContext(context) {
+    const source = this.document._source.system ?? {};
+    const background = String(source.background ?? "");
+    context.backgroundFields = {
+      transparentId: `${context.rootId}-background-transparent`,
+      transparentName: TRANSPARENT_FIELD,
+      transparent: !background,
+      colorId: `${context.rootId}-background`,
+      color: background,
+      placeholder: DEFAULT_SOLID_BACKGROUND,
+    };
+    // Lighting: every registered preset, generic like the mode select (nothing asks which preset it is).
+    const presets = ModelPageSheet.catalogs?.lighting;
+    if (!presets) return;
+    // A saved id that is no longer registered is read as studio, so the select shows studio too.
+    const current = presets.get(source.lighting) ?? presets.get("studio");
+    context.lightingSelect = {
+      id: `${context.rootId}-lighting`,
+      choices: presets.list().map((preset) => ({
+        value: preset.id,
+        label: preset.label ? game.i18n.localize(preset.label) : preset.id,
+        selected: preset.id === current?.id,
+      })),
+    };
   }
 
   /**
@@ -244,7 +281,21 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
       this.render();
       throw new Error(game.i18n.localize(key));
     }
+    // The "transparent background" box is not a page field: read it, then keep it out of the update.
+    const fields = formData.object ?? {};
+    const hasLook = TRANSPARENT_FIELD in fields;
+    const transparent = fields[TRANSPARENT_FIELD];
+    const color = fields["system.background"];
+    delete fields[TRANSPARENT_FIELD];
     const submitData = super._prepareSubmitData(event, form, formData, updateData);
+    if (hasLook) {
+      submitData.system ??= {};
+      submitData.system.background = resolveBackgroundSubmit({
+        transparent,
+        color,
+        previous: this.document._source.system?.background,
+      });
+    }
     const system = submitData.system;
     const modes = ModelPageSheet.catalogs?.modes;
     if (modes && system && typeof system.mode === "string") {

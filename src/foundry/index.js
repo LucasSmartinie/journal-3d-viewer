@@ -4,6 +4,7 @@ import { MODULE_ID } from "./constants.js";
 import { MODEL_PAGE_TYPE, ModelPageData } from "./model-page-data.js";
 import { ModelPageSheet } from "./model-page-sheet.js";
 import { ModelWindow } from "./model-window.js";
+import { registerSettings } from "./settings.js";
 import { createShowModelHandler } from "./show-model.js";
 import { ViewerHost } from "./viewer-host.js";
 
@@ -16,6 +17,7 @@ ModelPageSheet.catalogs = catalogs;
 ViewerHost.catalogs = catalogs;
 
 Hooks.once("init", () => {
+  registerSettings();
   Object.assign(CONFIG.JournalEntryPage.dataModels, { [MODEL_PAGE_TYPE]: ModelPageData });
   CONFIG.JournalEntryPage.typeIcons[MODEL_PAGE_TYPE] = "fa-solid fa-cube";
   // Registration id is `${MODULE_ID}.${ModelPageSheet.name}`: keep the class name stable.

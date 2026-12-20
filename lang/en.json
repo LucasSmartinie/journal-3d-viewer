@@ -26,6 +26,15 @@
         "Label": "Display mode",
         "Hint": "How readers see the model. The fields below are the options of the chosen mode."
       },
+      "Lighting": {
+        "Label": "Lighting",
+        "Hint": "Studio suits most models. Soft has no reflections, good for low-poly or flat-coloured models. Dramatic has a strong side light; try it with a dark background."
+      },
+      "Background": {
+        "Transparent": "Transparent background",
+        "TransparentHint": "The model sits directly on the journal page. Untick it to choose a solid colour.",
+        "Color": "Background colour"
+      },
       "InitialViewClearedBySrc": "The model file changed, so the initial view was removed. The page now uses automatic framing."
     },
     "Mode": {
@@ -45,6 +54,17 @@
         "AxisZ": "Z",
         "AllowDrag": "Players can drag",
         "AllowDragHint": "Dragging rotates the view and pauses the spin; it resumes when released. The wheel always zooms."
+      }
+    },
+    "Lighting": {
+      "Studio": {
+        "Label": "Studio"
+      },
+      "Soft": {
+        "Label": "Soft"
+      },
+      "Dramatic": {
+        "Label": "Dramatic"
       }
     },
     "Viewer": {
@@ -85,6 +105,18 @@
       "Shown": "Model shown to {count} player(s).",
       "Failed": "{count} player(s) did not receive the model (offline, timed out or refused).",
       "Error": "Could not show the model to the players. See the console (F12) for details."
+    },
+    "Settings": {
+      "MaxActiveViewers": {
+        "Name": "Maximum 3D models turned on",
+        "Hint": "How many 3D models this browser keeps running at once, across every journal and window. Lower it on weak computers; raise it if your graphics card handles more. Others turn on again when you scroll to them."
+      },
+      "RenderQuality": {
+        "Name": "Graphics quality",
+        "Hint": "Performance turns off antialiasing and renders at normal resolution, for weak computers.",
+        "Quality": "Quality",
+        "Performance": "Performance"
+      }
     }
   }
 }
