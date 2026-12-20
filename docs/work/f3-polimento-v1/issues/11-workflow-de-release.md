@@ -6,12 +6,16 @@ própria tag), depois de `npm run check` e das verificações de versão e CHANG
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Script Node com funções puras testadas: lista de arquivos, tag × versões de `module.json`/`package.json`, seção
+- [x] Script Node com funções puras testadas: lista de arquivos, tag × versões de `module.json`/`package.json`, seção
       do CHANGELOG, manifesto publicado com `download` por tag (`manifest` intacto).
-- [ ] A função principal monta `release/stage/` só com os arquivos da lista, `release/module.json` e
+- [x] A função principal monta `release/stage/` só com os arquivos da lista, `release/module.json` e
       `release/notes.md`; testada contra um diretório temporário; falha com mensagem clara se algo não bate.
-- [ ] `.github/workflows/release.yml` (tag `v*.*.*`, `contents: write`, `npm ci`, `npm run check`, script, `zip`,
+- [x] `.github/workflows/release.yml` (tag `v*.*.*`, `contents: write`, `npm ci`, `npm run check`, script, `zip`,
       `gh release create`); teste garante que ele chama o script; `release/` no `.gitignore`.
-- [ ] `npm run check` verde.
+- [x] `npm run check` verde.
+
+## Comments
+
+- 2026-12-20: implementado no branch `feat/f3-polimento-v1` (testes antes, depois a implementação; reviewer aprovou 07–11, sugestão de normalizar o fundo no host aplicada). Checagens que só o Foundry mostra ficam no ticket 13 (gate G3).

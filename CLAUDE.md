@@ -93,6 +93,6 @@ Turn it into a guard: a line in this file, a skill note, an ESLint rule or a tes
 
 ## Current phase
 
-F2 gate G2 closed on 2026-12-19 (OBJ + MTL, turntable with options, model window, show to players, detached windows;
-manual check passed in CSB, D&D 5e and Simple World-Building). Next: F3 (polish and v1.0). Plan it with `/wayfinder`
-before any code.
+F3 (polish and v1.0) agent work done on 2026-12-20, branch `feat/f3-polimento-v1`, version 1.0.0 committed without a
+tag. Next: the orchestrator's gate G3 (ticket 13 of `docs/work/f3-polimento-v1/`): manual check, PF2e, 3D Canvas,
+Dice So Nice, tag `v1.0.0`, install by manifest URL on a clean Foundry, package listed. Then F4 (rig animations).

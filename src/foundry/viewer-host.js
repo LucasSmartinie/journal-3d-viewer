@@ -2,6 +2,7 @@ import { disposeObject3D } from "../core/dispose.js";
 import { modeChanged, resolveModeOptions } from "../core/mode-options.js";
 import {
   classifyLoadError,
+  normalizeBackgroundColor,
   formatLoadProgress,
   loadErrorMessageKey,
   pageViewState,
@@ -497,7 +498,7 @@ export class ViewerHost {
    * @param {ModelViewer} viewer
    */
   #applyLook(viewer) {
-    const background = this.#data()?.background ?? "";
+    const background = this.#background();
     if (background !== this.#appliedBackground) {
       viewer.setBackground(background);
       this.#appliedBackground = background;
@@ -507,6 +508,11 @@ export class ViewerHost {
       viewer.setLighting(lighting);
       this.#appliedLighting = lighting?.id ?? "";
     }
+  }
+
+  /** @returns {string} The data's background as `#rrggbb`, or "" (transparent) for empty or unreadable values. */
+  #background() {
+    return normalizeBackgroundColor(this.#data()?.background) ?? "";
   }
 
   /**
@@ -531,7 +537,7 @@ export class ViewerHost {
     const viewer = new ModelViewer(stage, {
       ...configuredRenderOptions(),
       initialView: data.initialView ?? null,
-      background: data.background || undefined,
+      background: this.#background() || undefined,
       lighting,
       onContextLost: () => {
         if (viewer !== this.#viewer) return;
@@ -540,7 +546,7 @@ export class ViewerHost {
       },
     });
     this.#viewer = viewer;
-    this.#appliedBackground = data.background ?? "";
+    this.#appliedBackground = this.#background();
     this.#appliedLighting = lighting?.id ?? "";
     this.#contextLost = false;
     this.#restoreCamera = camera;

@@ -86,13 +86,21 @@ The architecture keeps room for all of them.
   - [x] Manual G2 check by the orchestrator (15): CSB, D&D 5e and Simple World-Building, two rounds in Chrome;
         the bugs found (reload on `.mtl` change, gray OBJ, turntable tilt, mode options kept) fixed and retested.
 
-## F3 — Polish and v1.0
+## F3 — Polish and v1.0 (agents done 2026-12-20; gate G3 pending)
 
 - Agents: pt-BR + English strings, module settings, README (no GIFs), CHANGELOG, GitHub release workflow
   (zip with module.json, dist, styles, lang, README, LICENSE, CHANGELOG). GM options in the edit view for the
   page background colour and lighting presets (fields already exist since F1; F1 uses fixed defaults).
 - Orchestrator: test PF2e, 3D Canvas and Dice So Nice; submit the package on foundryvtt.com.
 - **Gate G3:** install by manifest URL works on a clean Foundry; package listed.
+  Agent work done 2026-12-20 on branch `feat/f3-polimento-v1` (tickets 07–12 of `docs/work/f3-polimento-v1/`):
+  - [x] Background (transparent or solid colour) and lighting presets (studio, soft, dramatic) in the edit view;
+        open viewers and model windows update at once (07, 08).
+  - [x] Client settings: maximum active 3D models and graphics quality (09).
+  - [x] pt-BR/en strings reviewed, with a guard test (10).
+  - [x] GitHub release workflow that stages, zips and publishes `module.zip` + `module.json` (11).
+  - [x] README (no GIFs), CHANGELOG 1.0.0, package listing text, version 1.0.0 (12).
+  - [ ] Manual F3 check, PF2e, 3D Canvas, Dice So Nice, tag `v1.0.0`, install by manifest URL, package listed (13).
 
 ## F4 — v1.1 rig animations
 

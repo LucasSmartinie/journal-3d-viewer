@@ -1,6 +1,6 @@
 {
   "name": "journal-3d-viewer",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Foundry VTT V14 module: 3D model (GLB/glTF, OBJ) journal pages with per-user camera.",
   "type": "module",

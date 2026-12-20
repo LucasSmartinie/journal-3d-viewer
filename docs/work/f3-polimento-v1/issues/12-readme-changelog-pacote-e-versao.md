@@ -6,12 +6,16 @@ release" na [spec do F3](../spec.md).
 
 **Blocked by:** 07, 08, 09, 10, 11
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] README: status v1.0, instalação por URL do manifest, uso com fundo e iluminação, configurações, compatibilidade
+- [x] README: status v1.0, instalação por URL do manifest, uso com fundo e iluminação, configurações, compatibilidade
       testada, limitações; sem GIFs.
-- [ ] CHANGELOG com `[Unreleased]` vazio e `[1.0.0]` (Added/Changed) em inglês.
-- [ ] `docs/PACKAGE.md` com o texto em inglês para o foundryvtt.com.
-- [ ] `module.json` e `package.json` em 1.0.0; manifesto com `readme`, `changelog`, `bugs`, `license`; teste do
+- [x] CHANGELOG com `[Unreleased]` vazio e `[1.0.0]` (Added/Changed) em inglês.
+- [x] `docs/PACKAGE.md` com o texto em inglês para o foundryvtt.com.
+- [x] `module.json` e `package.json` em 1.0.0; manifesto com `readme`, `changelog`, `bugs`, `license`; teste do
       manifesto; o script de release aceita `v1.0.0`.
-- [ ] ROADMAP: itens dos agentes no F3 marcados; `npm run check` verde; commit `chore(release): v1.0.0` sem tag.
+- [x] ROADMAP: itens dos agentes no F3 marcados; `npm run check` verde; commit `chore(release): v1.0.0` sem tag.
+
+## Comments
+
+- 2026-12-20: implementado no branch `feat/f3-polimento-v1` (testes antes, depois a implementação; reviewer aprovou 07–11, sugestão de normalizar o fundo no host aplicada). Checagens que só o Foundry mostra ficam no ticket 13 (gate G3).

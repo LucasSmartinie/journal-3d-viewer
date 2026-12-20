@@ -14,7 +14,7 @@ Journal page (server, synced)          Model files (Data folder)
         |   active viewers pool, src/core/active-viewers.js; never in a document)
         |                     |
    loaders catalog       modes catalog          lighting catalog   (src/catalogs.js)
-   gltf, obj             orbit, turntable       studio
+   gltf, obj             orbit, turntable       studio, soft, dramatic
    later: stl, draco     later: animation (v1.1), physics (v2.0)
         ^                     ^                      ^
         +--- public API: game.modules.get(id).api.loaders/modes/lighting.register()
@@ -105,6 +105,7 @@ back to `orbit` when the page is read.
 /** @type {import("../core/viewer.js").LightingPreset} */
 export const myLighting = {
   id: "museum", // unique; stored in the page's `lighting` field
+  label: "MYMODULE.Lighting.Museum", // optional translation key; the edit sheet shows the id without it
   apply({ scene, renderer }) {
     // add lights and/or set scene.environment (e.g. PMREM from the renderer)
     return {
@@ -114,10 +115,21 @@ export const myLighting = {
 };
 ```
 
-Rules: the viewer calls `apply()` once at construction and the handle's `dispose()` once in `viewer.dispose()`.
-The core adds no lights of its own and never branches on a preset id; the sheet resolves `system.lighting`
-through the catalog and falls back to `studio` for unknown ids. A preset must not touch the model pivot or
-anything it did not add.
+Rules: the viewer calls `apply()` at construction and again through `viewer.setLighting(preset)`, which first calls
+the current handle's `dispose()` (`null` leaves the scene without lights); `viewer.dispose()` disposes the last one.
+The core adds no lights of its own and never branches on a preset id; the edit sheet lists the catalog (label or id)
+and the host resolves `system.lighting` through it, falling back to `studio` for unknown ids. A preset must not
+touch the model pivot or anything it did not add, and must leave the scene as it found it after `dispose()`.
+Built-in: `studio` (room environment + key light, default), `soft` (hemisphere + weak key, no environment) and
+`dramatic` (strong side key + rim + faint fill, no environment).
+
+### Background
+
+`system.background` is `""` (transparent, the default, DECISIONS #14) or a `#rrggbb` colour. The renderer is always
+created with alpha; `viewer.setBackground(color)` sets an opaque clear colour or, for `""`, a transparent one. The
+edit view shows a "transparent background" box (not a page field) and a `<color-picker>`; the submitted value goes
+through `resolveBackgroundSubmit` (`src/core/page-rules.js`): transparent → `""`, a valid colour normalized, an
+invalid one keeps the previous colour or `DEFAULT_SOLID_BACKGROUND` (`#202020`).
 
 ### Active viewers pool (`src/core/active-viewers.js`)
 
@@ -147,7 +159,8 @@ are never written to a document (golden rule 1).
 
 `ViewerHost` runs one viewer inside a Foundry app: its pool slot, the visibility observer, loading (progress,
 warnings, errors), the status overlay, context loss + reload, the move between browser windows, and applying a
-changed mode or mode options to an open viewer. It reads the data on every call through `data()` and never writes
+changed mode, mode options, background or lighting preset to an open viewer (only what changed, without reloading
+the model or moving the local camera). It reads the data on every call through `data()` and never writes
 to a document: save/clear initial view stay in the app. Markup comes from the shared partial `templates/viewer.hbs`.
 
 | Host                                    | Pool key        | Takes its slot                         | Window moves                               |
@@ -181,6 +194,19 @@ the page.
   user can see the page at LIMITED (`fromUuidSync`), else the "3D Model" label.
 - The "Show to players" tool (`journal3dShowPlayers`, `fa-eye`) appears in the viewer toolbar of the page and of the
   model window only for `game.user.isGM`.
+
+## Module settings (`src/foundry/settings.js`)
+
+Both `client` scope (per browser), shown in the settings window, `requiresReload: true`:
+
+| Key                | Type                        | Default   | Effect                                                 |
+| ------------------ | --------------------------- | --------- | ------------------------------------------------------ |
+| `maxActiveViewers` | number 1–16                 | `7`       | limit of the active viewers pool (`activeViewerLimit`) |
+| `renderQuality`    | `"quality"`/`"performance"` | `quality` | renderer `antialias` and `maxPixelRatio` (2 or 1)      |
+
+The pure rules live in `src/core/client-options.js`; the core never reads settings. The client pool
+(`src/foundry/active-viewers.js`, `activeViewers()`) is created on first use with the configured limit, and every
+`ViewerHost` passes `configuredRenderOptions()` to `new ModelViewer`.
 
 ## Page data (F1; spec in docs/work/f1-mvp-glb/spec.md)
 
