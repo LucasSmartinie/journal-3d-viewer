@@ -95,4 +95,4 @@ Turn it into a guard: a line in this file, a skill note, an ESLint rule or a tes
 
 F3 (polish and v1.0) agent work done on 2026-12-20, branch `feat/f3-polimento-v1`, version 1.0.0 committed without a
 tag. Next: the orchestrator's gate G3 (ticket 13 of `docs/work/f3-polimento-v1/`): manual check, PF2e, 3D Canvas,
-Dice So Nice, tag `v1.0.0`, install by manifest URL on a clean Foundry, package listed. Then F4 (rig animations).
+Dice So Nice, tag `v1.0.0`, install by manifest URL on a clean Foundry (GitHub only, DECISIONS #18). Then F4 (rig animations).

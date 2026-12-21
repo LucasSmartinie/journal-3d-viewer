@@ -91,8 +91,8 @@ The architecture keeps room for all of them.
 - Agents: pt-BR + English strings, module settings, README (no GIFs), CHANGELOG, GitHub release workflow
   (zip with module.json, dist, styles, lang, README, LICENSE, CHANGELOG). GM options in the edit view for the
   page background colour and lighting presets (fields already exist since F1; F1 uses fixed defaults).
-- Orchestrator: test PF2e, 3D Canvas and Dice So Nice; submit the package on foundryvtt.com.
-- **Gate G3:** install by manifest URL works on a clean Foundry; package listed.
+- Orchestrator: test PF2e, 3D Canvas and Dice So Nice. Listing on foundryvtt.com postponed (DECISIONS #18).
+- **Gate G3:** install by manifest URL works on a clean Foundry (GitHub release only, DECISIONS #18).
   Agent work done 2026-12-20 on branch `feat/f3-polimento-v1` (tickets 07–12 of `docs/work/f3-polimento-v1/`):
   - [x] Background (transparent or solid colour) and lighting presets (studio, soft, dramatic) in the edit view;
         open viewers and model windows update at once (07, 08).
@@ -100,7 +100,7 @@ The architecture keeps room for all of them.
   - [x] pt-BR/en strings reviewed, with a guard test (10).
   - [x] GitHub release workflow that stages, zips and publishes `module.zip` + `module.json` (11).
   - [x] README (no GIFs), CHANGELOG 1.0.0, package listing text, version 1.0.0 (12).
-  - [ ] Manual F3 check, PF2e, 3D Canvas, Dice So Nice, tag `v1.0.0`, install by manifest URL, package listed (13).
+  - [ ] Manual F3 check, PF2e, 3D Canvas, Dice So Nice, tag `v1.0.0`, install by manifest URL (13).
 
 ## F4 — v1.1 rig animations
 
