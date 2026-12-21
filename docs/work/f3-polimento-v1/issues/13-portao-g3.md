@@ -7,8 +7,16 @@ Dice So Nice), publica a tag, instala por URL do manifest num Foundry limpo e en
 
 **Status:** ready-for-human
 
-- [ ] Roteiro manual do F3 passou (lista entregue pelo agente no fim do F3).
+- [x] Roteiro manual do F3 passou (lista entregue pelo agente no fim do F3).
 - [ ] PF2e, 3D Canvas e Dice So Nice sem conflitos.
 - [ ] Tag `v1.0.0` empurrada; release criada pelo workflow com `module.zip` e `module.json`.
 - [ ] Instalação pela URL do manifest num Foundry limpo funciona.
 - [ ] Pacote enviado e listado no foundryvtt.com.
+
+## Comments
+
+- 2026-12-21: roteiro manual do F3 rodado no CSB (aba de GM e aba de jogador): fundo, iluminação, janela do modelo,
+  "mostrar de novo", página antiga, configurações e textos em pt-BR/en passaram. Corrigido o único achado: com uma cor
+  inválida a página mantinha a cor salva, mas o campo continuava mostrando o texto digitado; agora a ficha é redesenhada
+  com a cor salva (`backgroundFieldStale`). Pendente: ver a luz mudar com o diário destacado visível (só foi possível
+  conferir ao re-anexar) e conferir as configurações num segundo navegador de verdade.

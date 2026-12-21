@@ -1,5 +1,6 @@
 import { resolveModeOptions } from "../core/mode-options.js";
 import {
+  backgroundFieldStale,
   DEFAULT_SOLID_BACKGROUND,
   formatMegabytes,
   isLargeModel,
@@ -290,11 +291,14 @@ export class ModelPageSheet extends JournalEntryPageHandlebarsSheet {
     const submitData = super._prepareSubmitData(event, form, formData, updateData);
     if (hasLook) {
       submitData.system ??= {};
-      submitData.system.background = resolveBackgroundSubmit({
+      const saved = resolveBackgroundSubmit({
         transparent,
         color,
         previous: this.document._source.system?.background,
       });
+      submitData.system.background = saved;
+      // A rejected colour changes nothing, so put the field back to the saved colour by hand.
+      if (backgroundFieldStale({ transparent, color, saved })) this.render();
     }
     const system = submitData.system;
     const modes = ModelPageSheet.catalogs?.modes;

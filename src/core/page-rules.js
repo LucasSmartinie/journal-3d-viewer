@@ -54,6 +54,19 @@ export function resolveBackgroundSubmit({ transparent, color, previous }) {
 }
 
 /**
+ * Does the colour field show something other than what was saved? Then the edit view must render
+ * again: a rejected colour leaves the page unchanged, so no document update re-renders the field and
+ * the typed text would stay on screen.
+ *
+ * @param {{ transparent: unknown, color: unknown, saved: string }} submitted
+ * @returns {boolean}
+ */
+export function backgroundFieldStale({ transparent, color, saved }) {
+  if (transparent) return false;
+  return (typeof color === "string" ? color : "") !== saved;
+}
+
+/**
  * @typedef {{ src?: unknown, initialView?: unknown }} ModelPageSystem
  */
 

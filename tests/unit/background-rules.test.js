@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  backgroundFieldStale,
   DEFAULT_SOLID_BACKGROUND,
   normalizeBackgroundColor,
   resolveBackgroundSubmit,
@@ -47,5 +48,26 @@ describe("resolveBackgroundSubmit", () => {
     expect(resolveBackgroundSubmit({ transparent: false, color: undefined, previous: undefined })).toBe(
       "#202020",
     );
+  });
+});
+
+describe("backgroundFieldStale", () => {
+  it("is stale when an unreadable colour was replaced by the saved one", () => {
+    expect(backgroundFieldStale({ transparent: false, color: "azulzinho", saved: "#335588" })).toBe(true);
+  });
+
+  it("is stale when the colour was normalized or left blank", () => {
+    expect(backgroundFieldStale({ transparent: false, color: "#ABC", saved: "#aabbcc" })).toBe(true);
+    expect(backgroundFieldStale({ transparent: false, color: "", saved: DEFAULT_SOLID_BACKGROUND })).toBe(
+      true,
+    );
+  });
+
+  it("is not stale when the field already shows the saved colour", () => {
+    expect(backgroundFieldStale({ transparent: false, color: "#335588", saved: "#335588" })).toBe(false);
+  });
+
+  it("is never stale while the background is transparent (the field is disabled)", () => {
+    expect(backgroundFieldStale({ transparent: true, color: "azulzinho", saved: "" })).toBe(false);
   });
 });
