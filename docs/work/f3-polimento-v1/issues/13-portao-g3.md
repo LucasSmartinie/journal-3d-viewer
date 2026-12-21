@@ -20,3 +20,6 @@ Dice So Nice), publica a tag, instala por URL do manifest num Foundry limpo e en
   inválida a página mantinha a cor salva, mas o campo continuava mostrando o texto digitado; agora a ficha é redesenhada
   com a cor salva (`backgroundFieldStale`). Pendente: ver a luz mudar com o diário destacado visível (só foi possível
   conferir ao re-anexar) e conferir as configurações num segundo navegador de verdade.
+- 2026-12-21: achado do orquestrador: ao redimensionar a janela o modelo piscava até o usuário parar. Causa: mudar o
+  tamanho do canvas apaga o que ele mostra e o loop só desenhava no quadro seguinte. Agora `resize()` desenha na hora e
+  não mexe no canvas quando o tamanho não mudou. Conferir no Foundry: janela do modelo, diário e diário destacado.

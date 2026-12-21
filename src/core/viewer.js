@@ -80,6 +80,9 @@ export class ModelViewer {
   /** Highest device pixel ratio rendered (ViewerOptions.maxPixelRatio). */
   #maxPixelRatio = 2;
 
+  /** Canvas size last set by resize(), as "WxH@ratio"; an unchanged size is not set again. */
+  #size = "";
+
   /** Display mode definition last attached, to tell a new mode from new options of the same one. */
   /** @type {DisplayMode | null} */
   #modeDef = null;
@@ -213,12 +216,24 @@ export class ModelViewer {
     if (!this.contextLost) this.#loop();
   }
 
+  /**
+   * Fits the canvas to its container. Changing the canvas size clears what it shows, and the render
+   * loop draws only on the next frame, so the browser would paint an empty canvas in between: during
+   * a window resize that is a flicker on every step. Draw again right away instead, and leave the
+   * canvas alone when its size did not change.
+   */
   resize() {
+    if (this.disposed) return;
     const width = Math.max(this.container.clientWidth || 1, 1);
     const height = Math.max(this.container.clientHeight || 1, 1);
+    const ratio = this.renderer.getPixelRatio?.() ?? 1;
+    const size = `${width}x${height}@${ratio}`;
+    if (size === this.#size) return;
+    this.#size = size;
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (this.visible && !this.contextLost) this.renderer.render(this.scene, this.camera);
   }
 
   #loop() {

@@ -125,6 +125,8 @@ describe("ModelViewer: render loop after a lost WebGL context", () => {
         createRenderer: () => renderer,
         onContextLost: vi.fn(),
       });
+      // The first resize draws once on its own; count only what the loop draws.
+      renderer.render.mockClear();
       runFrame(16);
       expect(renderer.render).toHaveBeenCalledTimes(1); // the loop is reached in this setup
 
